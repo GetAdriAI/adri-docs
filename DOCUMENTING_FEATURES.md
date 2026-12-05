@@ -300,8 +300,8 @@ Needs:
 
 | # | Step | Owner | Status |
 |---|---|---|---|
-| AA1 | Settings › Agent Actions: a policy from a template, plus one rule that needs approval (for example `sap.transport.release`). The approver group is SAP-Developers. | Claude | |
-| AA2 | As the member, run an agent that hits the rule. Then show the held action in the task strip and in the chat card. | Claude (runs a real agent: uses trial tokens) | |
+| AA1 | Settings › Agent Actions › Start from a template › **SAP transport governance** (7 rules, flows *Change approval* and *Two-person production change*) › Save draft › Activate draft: "Active policy (version 1), Enforced". Members › Roles of `member@` › **Change Approver**. | Claude | ✅ 2026-12-06 |
+| AA2 | As the admin in Adri Code (code.getadri.ai, E81 switched on in the systems panel): create a workbench request and release it. **Blocked by a production gap (2026-12-06):** the agent used `sap_http_forward` to the enabler (`/adtcts` create, `/transport` `transport_release`); the gate classifies those as generic `sap.http.call` (class write, default allow), so E81K903385 was released with **no approval** (audit log: six `action.decided sap.http.call allow`). Cause: `adri_agents/lib/action_policy/classify.py` `_sap_http_forward` only knows reads and `/config_write`. Fix before documenting approvals. | Claude | ⛔ blocked |
 | AA3 | As the approver, use the approvals inbox, approve, and show the action running once. | Claude | |
 | AA4 | Emergency (break-glass) access and its after-review. | Claude | |
 
