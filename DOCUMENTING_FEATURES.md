@@ -13,7 +13,7 @@ Use it every time a feature needs docs:
    says what it needs, so do those first.
 3. Record every account, ID and setting you create in §4. Record names of
    secrets, never their values.
-4. Write the page (§2.5), take the screenshots, open a PR. Pages so far: `docs/security-and-access/` (single-sign-on, scim-provisioning, sap-sign-in, sap-service-accounts), images in `static/img/security-and-access/<page>/<n>.png`; Okta screenshots have the admin's name masked (top-right header).
+4. Write the page (§2.5), take the screenshots, open a PR. Pages so far: `docs/security-and-access/` (single-sign-on, scim-provisioning, sap-sign-in, sap-service-accounts), images in `static/img/security-and-access/<page>/<n>.png`; Okta screenshots have the admin's name masked (top-right header). `docs/plugins/` (hooks, receive-hooks), images in `static/img/plugins/<page>/<n>.png`: from a local run until production has the feature (§3.6).
 
 Every step has an owner:
 - **You** means a person at Adri, only for what Claude truly can't do: a
@@ -310,6 +310,25 @@ Pages to write:
 - Approvals for approvers.
 - Emergency access.
 - Change plans.
+
+### 3.6 Plugin hooks (tell or ask an outside service about changes)
+
+Source: `adri-agents/docs/PLAN_PLUGIN_HOOK_POINTS.md` §13.4 (manual test steps) and the full
+manual `adri-agents/docs/user-manuals/plugin-hooks/`.
+Needs: §2.2. A service with a public **https** address that answers hooks: production refuses
+localhost and private addresses. The demo receiver (`adri-agents/dev-scripts/plugin_hook_receiver.py`)
+shows every call on its page and refuses changes whose input contains `FROZEN`; it needs public
+hosting first (for example behind `hooks.test.getadri.com`).
+
+| # | Step | Owner | Status |
+|---|---|---|---|
+| PH0 | Production has the feature: adri-agents `2cca62b3e` and adri-ai-ts `ea425d61` on main and deployed, migration `20261215000011_plugin_hook_points` applied, the 12 `/api/plugin-hooks` access-policy rows seeded. | Claude | |
+| PH1 | Pages written from the local run of 2026-12-06 (project Acme SAP Pilot, the signed-in email masked in the sidebar). **Don't merge them to main before PH0**, or the docs describe a page production doesn't have. | Claude | ✅ 2026-12-06 |
+| PH2 | Host the demo receiver at a public https address. | Claude | |
+| PH3 | In Larkspur Engineering, follow §13.4 steps 2–11 (hooks Audit log and Change freeze, the persona End user, a conversation, test call, deliveries, receiver down) and retake each screenshot at 1440×900 @2x with the red box. Delete the hooks afterwards, or switch Change freeze off: with *can't be reached → stop* it blocks persona edits whenever the receiver is down. | Claude | |
+
+Pages written: Connect other systems with hooks (`docs/plugins/hooks.md`), Receive hooks in
+your service (`docs/plugins/receive-hooks.md`).
 
 ---
 
