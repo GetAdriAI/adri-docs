@@ -164,7 +164,9 @@ SAP users for the docs:
 ### 2.5 Writing the page in this repo
 
 - Pages go in `docs/<section>/<page>.md`, with frontmatter `title:`. A new
-  section gets a `_category_.json` (`label`, `position`, `collapsed`).
+  section gets a `_category_.json` (`label`, `position`, `collapsed`), and
+  an entry in `sidebars.ts`: the sidebar is listed by hand, so a folder that
+  isn't named there builds but never shows in the sidebar.
 - Model the layout on `docs/project-management/open-a-project.md`: a short
   "what it is", then who may do it, then numbered steps with one screenshot
   each. Add "What happens next" or "Troubleshooting" where readers get
