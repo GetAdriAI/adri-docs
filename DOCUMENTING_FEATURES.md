@@ -13,7 +13,7 @@ Use it every time a feature needs docs:
    says what it needs, so do those first.
 3. Record every account, ID and setting you create in §4. Record names of
    secrets, never their values.
-4. Write the page (§2.5), take the screenshots, open a PR. Pages so far: `docs/security-and-access/` (single-sign-on, scim-provisioning, sap-sign-in, sap-service-accounts), images in `static/img/security-and-access/<page>/<n>.png`; Okta screenshots have the admin's name masked (top-right header). `docs/plugins/` (hooks, receive-hooks), images in `static/img/plugins/<page>/<n>.png`: from a local run until production has the feature (§3.6).
+4. Write the page (§2.5), take the screenshots, open a PR. Pages so far: `docs/security-and-access/` (single-sign-on, scim-provisioning, sap-sign-in, sap-service-accounts), images in `static/img/security-and-access/<page>/<n>.png`; Okta screenshots have the admin's name masked (top-right header). `docs/plugins/` (hooks, receive-hooks), images in `static/img/plugins/<page>/<n>.png`: from a local run until production has the feature (§3.6). `docs/agent-actions/` (16 pages, §3.5), images in `static/img/agent-actions/<page>/<n>.png`.
 
 Every step has an owner:
 - **You** means a person at Adri, only for what Claude truly can't do: a
@@ -304,14 +304,16 @@ Needs:
 |---|---|---|---|
 | AA1 | Settings › Agent Actions › Start from a template › **SAP transport governance** (7 rules, flows *Change approval* and *Two-person production change*) › Save draft › Activate draft: "Active policy (version 1), Enforced". Members › Roles of `member@` › **Change Approver**. | Claude | ✅ 2026-12-06 |
 | AA2 | As the admin in Adri Code (code.getadri.ai, E81 switched on in the systems panel): create a workbench request and release it. **Blocked by a production gap (2026-12-06):** the agent used `sap_http_forward` to the enabler (`/adtcts` create, `/transport` `transport_release`); the gate classifies those as generic `sap.http.call` (class write, default allow), so E81K903385 was released with **no approval** (audit log: six `action.decided sap.http.call allow`). Cause: `adri_agents/lib/action_policy/classify.py` `_sap_http_forward` only knows reads and `/config_write`. Fix before documenting approvals. | Claude | ⛔ blocked |
-| AA3 | As the approver, use the approvals inbox, approve, and show the action running once. | Claude | |
-| AA4 | Emergency (break-glass) access and its after-review. | Claude | |
+| AA3 | Policy v2 (tightening, 2026-12-08): common rule *Confirm before running code* and *Kanban changes need a Change Approver* (`adri.kanban.write` → *Change approval*). As the admin in Adri Code: "Create a Kanban board named Release prep with key RELPREP" → held; `member@` (Change Approver, isolated tab) approved in **Approvals** with a comment; the admin's open chat woke, the agent made the same call once, RELPREP exists. A sandbox script asked the admin to confirm, ran after **Confirm**. Kanban was used instead of a transport release because of AA2. | Claude | ✅ 2026-12-08 |
+| AA4 | Emergency (break-glass) access: the form filled and shot, **no window opened** (opening one emails every manager and Change Approver). The after-review is not shot yet. | Claude | ⏳ form only |
 
-Pages to write:
-- Policies.
-- Approvals for approvers.
-- Emergency access.
-- Change plans.
+Pages written (2026-12-08), `docs/agent-actions/` (landing page, `learn/`, `set-up/`, `use/`, `worked-examples.md`), 16 pages, listed by hand in `sidebars.ts` after Project Management. Images in `static/img/agent-actions/<page>/<n>.png`, 1440×900 @2x, red box, from production (Larkspur Engineering, the admin and member personas). The chat shots are in Adri Code's dark theme, as it ships. No screenshots on `learn/how-decisions-are-made`, `set-up/templates`, `use/change-plans` (no plan run in production yet), `worked-examples`.
+
+Left to do:
+- AA2: re-run the transport release once the YAML action catalogue is in production; then a release can replace the Kanban example in `use/in-the-chat.md`.
+- AA4: a real window, its after-review, and a shot of each.
+- A change plan run, for a shot in `use/change-plans.md`.
+- UI wording seen while shooting: the audit trail says "Sap service accounts assignments changed"; rule 1 of the transport template reads "when the release skips is set refused"; the agent prints the raw approval id (`apr_…`) in its reply.
 
 ### 3.6 Plugin hooks (tell or ask an outside service about changes)
 
@@ -352,7 +354,7 @@ Names and IDs only, never secret values.
 | Project CA (SAP Sign-in), E81 STRUST entry, VUSREXTID entries | CA `ca_95d265949b864196bfd1` "Larkspur S/4HANA landscape" (SHA-256 a437f87c…); in E81 SSL server Standard; USREXTID DN `CN=ADRI_SSO_ADM` + that issuer → ADRI_SSO_ADM (seq 000); admin's connection uses principal propagation | 2026-12-06 |
 | Service account id | "Reporting" (ADRI_SVC_RD), verified | 2026-12-06 |
 | Custom agent | "Reporting agent" `34dfb4dc-4d88-4798-9dc5-acc26a57006c` (sap_data) | 2026-12-06 |
-| Agent-action policy version | | |
+| Agent-action policy version | v1 SAP transport governance (2026-12-06); **v2 active**: + *Running code asks the requester first* + *Kanban changes need a Change Approver*. Scripts now ask the admin to confirm, and Kanban writes wait for `member@`: account for this in other features' docs runs. Board RELPREP created by the docs run. | 2026-12-08 |
 
 ---
 
