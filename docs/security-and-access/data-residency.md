@@ -45,6 +45,8 @@ Afterwards the page shows your dedicated database, and everything works as befor
 
 Once you have a dedicated database, **Backups and encryption** on the same page shows its settings. Your company's Adri admins can change them, within what your contract allows. Other members see them.
 
+![Backups and encryption](/img/security-and-access/data-residency/3.png)
+
 | Setting | What it means |
 |---|---|
 | **Keep daily backups for** | How many days of backups are kept. You can restore your database to any moment in this period. Your contract sets the most (up to 35 days). |
@@ -62,6 +64,8 @@ You can encrypt your dedicated database with a key your company controls in AWS 
 
 1. Create a **symmetric** customer-managed key in AWS KMS, **in the same region as your database**. If you copy backups to another region, create one there too.
 2. Add the statement shown under **Key policy statement for your cloud team** to the key's policy. Select **Copy** to copy it. It lets Adri's AWS account use the key for your database only. It doesn't let Adri manage or delete the key.
+
+![The key policy statement](/img/security-and-access/data-residency/4.png)
 
 Then **an Adri admin of your company**:
 
