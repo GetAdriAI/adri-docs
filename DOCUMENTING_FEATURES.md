@@ -336,6 +336,20 @@ your service (`docs/plugins/receive-hooks.md`).
 
 ---
 
+### 3.7 Data Residency (where a project's data is kept; a company's own database, backups and key)
+
+Source: `adri-agents/docs/architecture/tenant-database-isolation.md` §14 and §16 (live results §16.6–§16.7).
+
+**Needs:** P1–P5 (the Larkspur project). Production deploy of adri-agents #253 and adri-ai-ts #244.
+
+| # | Step | Owner | Status |
+|---|---|---|---|
+| D1 | Shot 1: Larkspur Engineering › Project settings › Data Residency (shared database; red box on the headline). | Claude | ✅ 2026-12-09 |
+| D2 | Shot 2: **Ask about a dedicated database** dialog filled in (region, own key ticked); **don't send** from production unless Adri staff expect it (it emails staff). Cancelled, nothing sent. | Claude | ✅ 2026-12-09 |
+| D3 | Shots 3–4: **Backups and encryption** and the key-policy statement. They need a dedicated database: production has tenant databases off (`TENANT_DB_ENABLED=0`), so take them from **staging** (`dev.getadri.com`, a throwaway company provisioned with `dev-scripts/tenant_db/staging_live_check.py setup`) until production provisions one, as §3.6 does for plugins. Mask the AWS account in the statement if it isn't Adri's. **Blocked 2026-12-09:** `dev.getadri.com` is behind Vercel Deployment Protection (a Vercel sign-in, or a protection bypass token for automation). The page describes both sections in text until then. | Claude (needs the bypass token from You) | |
+
+Page: `docs/security-and-access/data-residency.md` (2026-12-09; images `static/img/security-and-access/data-residency/1.png`, `2.png`; 3-4 to add).
+
 ## 4. What exists (fill in as you go)
 
 Names and IDs only, never secret values.
