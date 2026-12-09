@@ -336,6 +336,20 @@ your service (`docs/plugins/receive-hooks.md`).
 
 ---
 
+### 3.7 Data Residency (where a project's data is kept; a company's own database, backups and key)
+
+Source: `adri-agents/docs/architecture/tenant-database-isolation.md` §14 and §16 (live results §16.6–§16.7).
+
+**Needs:** P1–P5 (the Larkspur project). Production deploy of adri-agents #253 and adri-ai-ts #244.
+
+| # | Step | Owner | Status |
+|---|---|---|---|
+| D1 | Shot 1: Larkspur Engineering › Project settings › Data Residency (shared database; red box on the headline). | Claude | ✅ 2026-12-09 |
+| D2 | Shot 2: **Ask about a dedicated database** dialog filled in (region, own key ticked); **don't send** from production unless Adri staff expect it (it emails staff). Cancelled, nothing sent. | Claude | ✅ 2026-12-09 |
+| D3 | Shots 3–4: **Backups and encryption** and the key-policy statement, from production: Larkspur Industries got a dedicated database for the docs (provisioned and moved 2026-12-09, customer `6174eba4-b692-4526-a8ed-ec7919151b65`, RDS `adri-tdb-6174eba4b6924526`, bucket `adri-prod-c-6174eba4b692`). The statement shows Adri's own AWS account (no masking needed). | Claude | ✅ 2026-12-09 |
+
+Page: `docs/security-and-access/data-residency.md` (2026-12-09; images `static/img/security-and-access/data-residency/1-4.png`).
+
 ## 4. What exists (fill in as you go)
 
 Names and IDs only, never secret values.
