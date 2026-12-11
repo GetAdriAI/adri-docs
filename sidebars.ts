@@ -137,6 +137,22 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
+      label: 'Data Migration',
+      collapsed: false,
+      link: {type: 'doc', id: 'data-migration/index'},
+      items: [
+        'data-migration/before-you-start',
+        'data-migration/create-a-migration',
+        'data-migration/extract-from-the-source',
+        'data-migration/org-structure',
+        'data-migration/objects-and-approaches',
+        'data-migration/decide-what-moves',
+        'data-migration/build-and-check-load-files',
+        'data-migration/load-and-validate',
+      ],
+    },
+    {
+      type: 'category',
       label: 'SAP PI/PO',
       collapsed: false,
       link: {type: 'doc', id: 'pi-po/index'},

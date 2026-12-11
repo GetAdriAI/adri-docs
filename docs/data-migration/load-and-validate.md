@@ -1,0 +1,186 @@
+---
+title: Load and validate
+description: Load the built files into S/4HANA with SAP's Migrate Your Data app, then check the load in Adri with Postload Validation and record the postload gate. Includes what to do when a load fails.
+---
+
+# Load and validate
+
+Adri builds the load files and checks the load; it doesn't post into the target itself. The load runs in the target's own tool, here SAP's **Migrate Your Data** app (Migration Cockpit) with the staging-table approach. After the load, **Postload Validation** reads the target back and compares it with the build, record by record.
+
+This page follows the 55 Northwind suppliers built on the [previous page](./build-and-check-load-files.md) into E81, including a load that failed, because that is when the checks matter.
+
+> In every screenshot, the red box shows where to focus.
+
+## Before you load
+
+- The object's load files are **built and current** (see [Build and check the load files](./build-and-check-load-files.md)).
+- **Run Preload Readiness** for the domain and have the lead approve the preload gate (**Readiness** tab). Postload Validation checks for it, and fails when there is none.
+- The target is configured for what your decisions assume. In particular, when the number range decision **keeps** the source numbers, the target must be able to hold them: the business partner grouping, the supplier (or customer) account group and its number range must accept them. See [When a load fails](#when-a-load-fails).
+- In S/4HANA you need the role for the Migration Cockpit (for example SAP_BR_CONFIG_EXPERT_DATA_MIG) in the target client.
+
+## Create the migration project
+
+In the target's Fiori launchpad, open **Migrate Your Data**.
+
+1. Select **Create › Migrate Data Using Staging Tables**.
+
+   ![The migration projects](/img/data-migration/load/1.png)
+
+2. Name the project after the mock, choose **Display Next Available** for the mass transfer ID, and keep the local database connection.
+
+   ![General data](/img/data-migration/load/2.png)
+
+3. Choose the development package. A local package (`$TMP`) is enough for a mock; choose a transportable package when the project must move to other systems.
+
+   ![Development package](/img/data-migration/load/3.png)
+
+4. Search for the migration object and move it to **Selected Migration Objects**: for the suppliers, **Supplier**. When SAP offers predecessor objects, add them only when your load includes them.
+
+   ![Choose the migration objects](/img/data-migration/load/4.png)
+
+5. Review and select **Create Project**.
+
+   ![Review](/img/data-migration/load/5.png)
+
+SAP copies and prepares the object in the background (a few minutes); the project shows **Running Activities** until it is ready.
+
+![The new project](/img/data-migration/load/6.png)
+
+![The object while it is prepared](/img/data-migration/load/7.png)
+
+## Put the load files into SAP's template
+
+The staging approach takes SAP's own template for each migration object. Select the object, then **Download Template › Download XML File**.
+
+![Download the template](/img/data-migration/load/8.png)
+
+Copy the rows of the object's load files into the template's sheets. For the suppliers:
+
+| Template sheet | From the load file | Fields |
+|---|---|---|
+| General Data | `BUT000.csv`, `LFA1.csv`, `ADRC.csv` | key (`TARGET_KEY`), BP grouping, account group, name, search term, address, language |
+| BP Roles | one row per role | `FLVN00` (supplier) and `FLVN01` (purchasing) for every supplier |
+| Company Data | `LFB1.csv` | company code, reconciliation account, payment terms, payment methods |
+| Purchasing Organization Data | `LFM1.csv` | purchasing organization, currency, payment terms, Incoterms, GR-based invoice verification |
+| Tax Numbers | `LFA1-STCD1` | tax number category and number |
+
+Keep the source number visible in the target: put `SOURCE:SOURCE_KEY` (for example `ed8-800:NW00001`) into the business partner's **External BP number** (`BPEXT`) and the source number into **Previous account number** (`LFB1-ALTKN`). Postload Validation reads these back when records are renumbered at the load.
+
+:::caution
+- Edit the template in Excel, or keep its markup exactly when you fill it with a script: SAP rejects a file whose line endings or cell indexes differ from the template's ("The format of the uploaded file is wrong").
+- Every role needs its supplier in the same file: you can't upload the roles alone afterwards.
+- The language field in the template expects the ISO code (`EN`), not SAP's internal key (`E`).
+:::
+
+## Upload, map and simulate
+
+1. Open the object's staging tables (the **Tables** count), go to **Upload Files** and upload the filled template. SAP validates it and transfers it to the staging tables; the file shows **Data Successfully Transferred to Staging Tables** and its number of instances.
+
+   ![The staging tables](/img/data-migration/load/11.png)
+
+   ![The uploaded file](/img/data-migration/load/12.png)
+
+2. Confirm the object's control parameter. For the suppliers, **Use Supplier ID for Integration w Ext. Systems** is `00001` (No Integration): the number comes from the business partner grouping.
+
+   ![The control parameter](/img/data-migration/load/13.png)
+
+3. Select the object and **Actions › Simulate › All Instances**. The simulation runs the whole load and rolls it back.
+
+   ![Simulate](/img/data-migration/load/14.png)
+
+4. The first simulation creates the **value mapping tasks**: one per coded field it found in the file.
+
+   ![Value mapping tasks created by the simulation](/img/data-migration/load/15.png)
+
+   Adri's load files already hold target values (your approved mappings produced them), so each source value maps to itself. Open **Mapping Tasks**, check the values, select all, and **Confirm**.
+
+   ![The value mapping tasks](/img/data-migration/load/16.png)
+
+   ![Confirm the mapping values](/img/data-migration/load/17.png)
+
+   A value the target doesn't accept stays **To be Confirmed**. Here the language came as `E`; map it to `EN` and confirm.
+
+   ![Correct a value](/img/data-migration/load/18.png)
+
+5. Simulate again. When every instance simulates successfully, the object's next action is **Migrate**.
+
+   ![The simulation succeeds](/img/data-migration/load/19.png)
+
+## Migrate
+
+Select **Migrate**, keep **All Instances** and **Start Migration**. SAP warns that a migration can't be undone; select **OK**.
+
+![Start the migration](/img/data-migration/load/20.png)
+
+![The warning](/img/data-migration/load/21.png)
+
+When the migration finishes, the object shows how many instances were migrated and how many failed. **Monitoring › Show Messages** lists every record's messages.
+
+In the Northwind mock, all 55 failed:
+
+![All 55 failed](/img/data-migration/load/22.png)
+
+![The migration messages](/img/data-migration/load/23.png)
+
+The message for each supplier was *Vendor number is not within interval 0000000351 - 0000000399*. The owner decided to **keep** the NW numbers, but in the target the grouping (GPEX) creates suppliers in account group LIEF, whose number range only holds 351–399. The simulation doesn't check this, so it only shows at the real migration. Worse, SAP had already created the 55 business partners before refusing the supplier part. A second run after fixing the account group and the value mappings stops on *BP role FLVN00 already exists for partner*.
+
+![Remap the grouping](/img/data-migration/load/24.png)
+
+![Migrate the instances with errors](/img/data-migration/load/25.png)
+
+![The second run](/img/data-migration/load/26.png)
+
+## Validate the load in Adri
+
+Postload Validation compares the target with the build. Run it after every load, also (especially) one that failed.
+
+### Read the target
+
+Run **Extract Master Data** with **Read the client as: Target**, the target system and its SAP connection, the company codes and purchasing organizations of the load, and the objects you loaded. The bundle becomes the target's extract.
+
+![Extract the target](/img/data-migration/load/27.png)
+
+![The extraction runs in the target](/img/data-migration/load/28.png)
+
+### Run Postload Validation
+
+Open the **Readiness** tab and, under the domain, select **Run Postload Validation**.
+
+![Readiness](/img/data-migration/load/29.png)
+
+1. **Select scope**: the domain and phase. The expected population is the latest build's.
+
+   ![Select scope](/img/data-migration/load/30.png)
+
+2. **Observe the loaded records** finds the target's current extract (else a registered target extract, else an agent reads the target with your SAP access).
+
+   ![Observe the target](/img/data-migration/load/31.png)
+
+3. **Read back the assigned numbers** pairs records renumbered at the load with the target record that keeps their old number. With **keep**, there is nothing to read back.
+
+4. **Compare with the load files** checks that every record the build built is in the target under its target key, that nothing excluded was loaded, one record per key, and that the loaded values match the build.
+
+   ![Compare with the load files](/img/data-migration/load/33.png)
+
+   For the Northwind load: **expected 55, present 0, missing 55**, and no approved preload gate in this phase.
+
+5. **Complete the key maps** submits, for renumbered records, the next key map version with the numbers read back.
+
+6. **Check the target's number levels** checks each internal interval that holds loaded keys has its level above the highest loaded key.
+
+7. **Record the postload gate** records the checks and opens a discrepancy per finding. The gate is **Blocked** until they are resolved.
+
+   ![The postload gate](/img/data-migration/load/34.png)
+
+The gate stays blocked while its discrepancies are open. When the load is right, the gate passes, the owners sign off and the lead accepts the phase on the **Readiness** page (**Record acceptance**).
+
+## When a load fails
+
+A mock is a rehearsal. Don't repair a failed mock in place: find the cause, fix it where it was made, and run the next mock against a target that has been reset.
+
+1. **Record it.** Run Postload Validation as above. The blocked gate and its discrepancies are the evidence of what went wrong, with the build and the extract it was checked against.
+2. **Find the cause in the decisions, not in the target.** In the Northwind mock, the cause was the number range decision: *keep* was approved without the target able to hold the numbers. Change the decision or add the configuration it needs (an account group or grouping on an external alphanumeric range) as a configure action, and apply it with its approval, so it's on the transport for the next mock.
+3. **Reset the target and run the next mock.** Ask the basis team for a client copy or refresh of the target before the next mock, then **Start next phase** on the **Readiness** page. Approved rules and mappings carry forward; a fresh extraction applies them to the new data.
+4. **Only when the target can't be reset** (a shared test client, or at cutover), finish the records in SAP: for business partners created without their supplier data, add the supplier role data in transaction BP or through the API. Track this as an action with an owner, and run Postload Validation again afterwards.
+
+Next: start the next mock from the **Readiness** page, or see [Data Migration](./index.md) for the whole journey.
