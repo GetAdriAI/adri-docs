@@ -28,6 +28,8 @@ This guide follows one migration end to end: **Northwind Foods**, a food manufac
 | 7. Build the load files and check they are ready | [Build and check the load files](./build-and-check-load-files.md) |
 | 8. Load into S/4HANA and validate the load | [Load and validate](./load-and-validate.md) |
 
+Every migration also brings requirements no standard path foresees: custom fields and tables, data outside SAP, rules that depend on other objects, decisions the business hasn't made, a second source, project-specific logic. [Customizations and unique requirements](./customizations-and-unique-requirements.md) shows how the workbench handles them, through one migration with many of them.
+
 ## Where things are
 
 A migration opens on its **Overview**. The tabs across the top follow the journey:
