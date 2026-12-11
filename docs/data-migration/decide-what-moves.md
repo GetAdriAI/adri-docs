@@ -106,21 +106,38 @@ Customers and suppliers become **business partners** in S/4HANA, so their number
 
    ![The number range layout](/img/data-migration/numranges/4.png)
 
-4. **Propose a strategy per range** asks an agent to propose keep, offset, renumber or merge for each target namespace. It shows what each choice costs (records renumbered, references remapped) and how much room is left. It decides nothing; it writes a brief for the domain owner.
+4. **Check the target accepts the kept numbers** asks the target system whether it would accept each record's number if it were kept. The target answers with its own checks: grouping, then account group or material type, then the number range interval. It checks suppliers, customers and materials of every domain, using the current build or, before one exists, the source extract with the approved mappings. It writes nothing in SAP and uses your own SAP access.
+
+   ![The target's answer for the kept numbers](/img/data-migration/numranges/10.png)
+
+   In the Northwind migration, E81 refused:
+   - 2,127 material numbers: the ECC numbers are numeric, and the only external material interval, 02, is alphanumeric (A–ZZZZZZZZ);
+   - 4 materials of type ZHHR, which has no external number range;
+   - the 55 suppliers, which already existed from an earlier load.
+
+   Customers show **Not checked yet**: their target grouping has no approved mapping, so the target can't be asked.
+
+5. **Propose a strategy per range** asks an agent to propose keep, offset, renumber or merge for each target namespace. It shows what each choice costs (records renumbered, references remapped) and how much room is left. It decides nothing; it writes a brief for the domain owner.
 
    ![The agent's proposal per range](/img/data-migration/numranges/5.png)
 
-5. The owner opens the brief under **Decisions** and picks an option. **Decide each range** preselects the agent's proposal and lets you change it range by range. The whole-layout options keep every source's numbers, or give every record a new number in the target.
+   The agent reads the target's answer. It doesn't propose **keep** for a range the target refuses unless it names the configuration that makes the target accept the numbers. It also says the owner may instead accept the risk at Preload Readiness. In the brief, the keep option for a refused range says so, and the brief adds the target's tables:
+
+   ![The keep option names the refusal](/img/data-migration/numranges/12.png)
+
+   ![The target's answer in the brief](/img/data-migration/numranges/11.png)
+
+6. The owner opens the brief under **Decisions** and picks an option. **Decide each range** preselects the agent's proposal and lets you change it range by range. The whole-layout options keep every source's numbers, or give every record a new number in the target.
 
    In the Northwind migration the suppliers are numbered NW00001 onwards, an alphanumeric range the target doesn't use for its own business partners. The owner chose **Keep every origin's numbers** for BU_PARTNER and for MATERIALNR.
 
    :::caution
-   Keeping numbers is a promise about the target: its business partner grouping, supplier or customer account group and their number ranges must accept the kept numbers. In the Northwind mock the target's supplier account group only allowed 351–399, and the load failed on every supplier (see [Load and validate](./load-and-validate.md#when-a-load-fails)). Check the target's grouping and account group for every range you keep, and add the configuration as a configure action before the load.
+   Keeping numbers is a promise about the target: its business partner grouping, its supplier or customer account group and their number ranges must accept the kept numbers. In the Northwind mock the target's supplier account group only allowed 351–399, and the load failed on every supplier (see [Load and validate](./load-and-validate.md#when-a-load-fails)). Step 4 now catches this before the decision. When the target refuses a kept range, choosing **keep** creates a configure action, **Make the target accept the kept … numbers**, listing the refusals. Apply it before the load, or accept the risk at Preload Readiness.
    :::
 
    ![Decide per range](/img/data-migration/numranges/6.png)
 
-6. **Read the decision** lists what the decision created: a **key map draft** per object and source, and **configure actions**. The actions set up the target's number ranges so the kept numbers fit, for example an external interval for the NW suppliers.
+7. **Read the decision** lists what the decision created: a **key map draft** per object and source, and **configure actions**. The actions set up the target's number ranges so the kept numbers fit, for example an external interval for the NW suppliers.
 
    ![What the decision created](/img/data-migration/numranges/7.png)
 
