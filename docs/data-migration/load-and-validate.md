@@ -7,7 +7,7 @@ description: Load the built files into S/4HANA with SAP's Migrate Your Data app,
 
 Adri builds the load files and checks the load; it doesn't post into the target itself. The load runs in the target's own tool, here SAP's **Migrate Your Data** app (Migration Cockpit) with the staging-table approach. After the load, **Postload Validation** reads the target back and compares it with the build, record by record.
 
-This page follows the 55 Northwind suppliers built on the [previous page](./build-and-check-load-files.md) into E81, including a load that failed, because that is when the checks matter.
+This page follows the 55 Northwind suppliers built on the [previous page](./build-and-check-load-files.md) into E81: a first load that failed, how it was finished, and what Postload Validation found each time.
 
 > In every screenshot, the red box shows where to focus.
 
@@ -173,6 +173,35 @@ Open the **Readiness** tab and, under the domain, select **Run Postload Validati
    ![The postload gate](/img/data-migration/load/34.png)
 
 The gate stays blocked while its discrepancies are open. When the load is right, the gate passes, the owners sign off and the lead accepts the phase on the **Readiness** page (**Record acceptance**).
+
+## Finish the load and validate again
+
+E81 couldn't be reset, so the Northwind suppliers were finished in place (step 4 of [When a load fails](#when-a-load-fails)):
+
+1. **Give the target somewhere for the kept numbers.** A supplier account group `ZNWS`, copied from LIEF but numbered from the existing external alphanumeric range `XX`, and the grouping GPEX marked **flexible** so a partner can use it (customizing, on the migration's customizing request).
+2. **Add the supplier data to each partner.** For each of the 55 business partners, the supplier role with its company code (`NWF1`) and purchasing organization (`NW00`) data from the load files, through SAP's customer/vendor integration: transaction BP, or the same through the API. A test run first, then for real.
+
+Then read the target again and run Postload Validation again.
+
+![The target, read again](/img/data-migration/load/35.png)
+
+**Observe the loaded records** now finds all 55 suppliers:
+
+![55 suppliers in the target](/img/data-migration/load/36.png)
+
+**Compare with the load files**: every record the build built is in the target (**expected 55, present 55, missing 0**), nothing excluded was loaded, one record per key. The field comparison finds what still differs from the build:
+
+![The comparison after the load](/img/data-migration/load/37.png)
+
+| Check | What it means | Who settles it |
+|---|---|---|
+| `LFA1-KTOKK` differs in 55 | the build says account group LIEF (the approved value mapping), the target holds ZNWS, the group that can keep the numbers | the domain owner: a new version of the account group mapping (LIEF → ZNWS), approved by a second owner, so the next build says ZNWS |
+| `LFA1-STCD1` / `STCD2` differ in 48 | the source keeps the tax number in Tax Number 1; the template's tax category US01 files it under Tax Number 2 in this target (category US1 would have filled Tax Number 1) | the domain owner: map it to the field the business wants, or approve an exception |
+| Preload readiness was approved: Fail | no preload gate was recorded before this mock's load | the lead, from the next mock on: run Preload Readiness before loading |
+
+![The postload gate](/img/data-migration/load/38.png)
+
+The gate stays **Blocked** until these are settled. That is the point of the gate: the suppliers are in S/4HANA, and Adri shows exactly where they don't match what was decided, so the next mock starts from corrected decisions.
 
 ## When a load fails
 
