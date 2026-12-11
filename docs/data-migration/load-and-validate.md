@@ -14,9 +14,49 @@ This page follows the 55 Northwind suppliers built on the [previous page](./buil
 ## Before you load
 
 - The object's load files are **built and current** (see [Build and check the load files](./build-and-check-load-files.md)).
-- **Run Preload Readiness** for the domain and have the lead approve the preload gate (**Readiness** tab). Postload Validation checks for it, and fails when there is none.
+- **Run Preload Readiness** for the domain and have the lead approve the preload gate (**Readiness** tab). Postload Validation checks for it, and fails when there is none. Preload Readiness also asks the target whether it accepts the load files (see [Check that the target accepts the load files](#check-that-the-target-accepts-the-load-files)).
 - The target is configured for what your decisions assume. In particular, when the number range decision **keeps** the source numbers, the target must be able to hold them: the business partner grouping, the supplier (or customer) account group and its number range must accept them. See [When a load fails](#when-a-load-fails).
 - In S/4HANA you need the role for the Migration Cockpit (for example SAP_BR_CONFIG_EXPERT_DATA_MIG) in the target client.
+
+## Check that the target accepts the load files
+
+Before the load, **Preload Readiness** asks the target system whether it would accept the load files, using SAP's own checks. It writes nothing in SAP and uses your own SAP access: add the target under **My profile › SAP access**, with its SAP Enabler, before you run it. Without that access the check records **not checked** and says why; it never counts as a pass.
+
+Open the **Readiness** tab and, under the domain, select **Run Preload Readiness**. The step **Check the target accepts the load files** checks every object of the domain that has a finished build:
+
+- **Number range**: for suppliers and customers, each kept number through the business partner grouping, then the account group, then its interval. For materials, through the material type.
+- **Check tables and fixed values**: every coded value of the load files against the target's own customizing (countries, purchasing organizations, currencies and so on). Each distinct value is asked once, however many records carry it.
+- **Payment terms**, **reconciliation accounts** (the G/L account exists in the company code and is a reconciliation account), **postal codes and regions**, and **IBANs**.
+
+![The target's answer for the load files](/img/data-migration/preload/1.png)
+
+In this run, all 55 Northwind suppliers were refused, *Business partner NW00001 already exists in the target*: they had been loaded earlier in the same mock. Every value the load files carry was accepted. The gate check **The target accepts the load files** fails while a refusal isn't covered:
+
+![The gate check fails](/img/data-migration/preload/2.png)
+
+### Fix the cause, or accept the risk
+
+A refusal is best fixed where it comes from: the decision (a number range strategy, a value mapping) or the target's configuration (an account group, a grouping, an interval). When the load must go ahead anyway, **owners accept the risk**, refusal group by refusal group. People decide; agents and API tokens can't.
+
+1. An owner or analyst opens the gate on the **Readiness** tab. Under **The target accepts the load files**, they select **Accept the risk** on a refusal group, choose what happens to those records, write why, and select **Request**.
+
+   ![Request a risk acceptance](/img/data-migration/preload/3.png)
+
+2. **Another owner** approves it; the person who asked can't. A refusal about org-wide customizing (number ranges, account groups, groupings), or one covering more than 5 % of a run's records, also needs the **migration lead's co-signature**. The lead must be someone who neither requested nor approved it.
+
+   ![Approved, waiting for the lead](/img/data-migration/preload/4.png)
+
+3. The lead selects **Co-sign**:
+
+   ![The lead co-signs](/img/data-migration/preload/5.png)
+
+   ![Risk accepted](/img/data-migration/preload/6.png)
+
+4. Run **Check readiness** again (or Preload Readiness). The check is now a **warning, risk accepted**: a decided warning that doesn't block the gate. Other checks may still block it.
+
+   ![The check after the risk is accepted](/img/data-migration/preload/7.png)
+
+An acceptance covers the build it was made on. When a new build changes the records, the gate shows it as *accepted on an earlier build*, and the owner confirms it again on the new build or lets it lapse. Every accepted risk is also listed on the domain's **Target changes** tab, so Postload Validation and the agents know about it.
 
 ## Create the migration project
 
@@ -195,13 +235,34 @@ Then read the target again and run Postload Validation again.
 
 | Check | What it means | Who settles it |
 |---|---|---|
-| `LFA1-KTOKK` differs in 55 | the build says account group LIEF (the approved value mapping), the target holds ZNWS, the group that can keep the numbers | the domain owner: a new version of the account group mapping (LIEF → ZNWS), approved by a second owner, so the next build says ZNWS |
+| `LFA1-KTOKK` differs in 55 | the build says account group LIEF (the approved value mapping), the target holds ZNWS, the group that can keep the numbers. Once the change is recorded as a measure (below), Postload Validation explains it instead of opening a discrepancy | the domain owner: a new version of the account group mapping (LIEF → ZNWS), approved by a second owner, so the next build says ZNWS |
 | `LFA1-STCD1` / `STCD2` differ in 48 | the source keeps the tax number in Tax Number 1; the template's tax category US01 files it under Tax Number 2 in this target (category US1 would have filled Tax Number 1) | the domain owner: map it to the field the business wants, or approve an exception |
 | Preload readiness was approved: Fail | no preload gate was recorded before this mock's load | the lead, from the next mock on: run Preload Readiness before loading |
 
 ![The postload gate](/img/data-migration/load/38.png)
 
 The gate stays **Blocked** until these are settled. That is the point of the gate: the suppliers are in S/4HANA, and Adri shows exactly where they don't match what was decided, so the next mock starts from corrected decisions.
+
+### Record what you changed in the target
+
+Every change made to the target or to how a load runs, outside a workflow, should be recorded on the domain's **Target changes** tab: customizing, load-tool settings, records completed, corrected or blocked, reversals. Postload Validation reads these before it reports a difference. An intended change is then explained instead of opened as a discrepancy, and the next person or agent can see why the target looks the way it does.
+
+1. Open the domain (**Objects** › the domain) and the **Target changes** tab. Select **Record a measure**.
+2. Choose the kind, then say what was changed and why. Add the transport request for customizing, and the fields and records it touched. If the change makes an approved mapping out of date, name the mapping field, the value the mapping gives and the value the target needs. Select **Record**.
+
+   ![Record a measure](/img/data-migration/load/39.png)
+
+   ![The domain's target changes](/img/data-migration/load/40.png)
+
+3. Run Postload Validation again. **Compare with the load files** lists the differences the measure explains under **Explained by**:
+
+   ![The difference explained by the measure](/img/data-migration/load/41.png)
+
+   A measure that only explains a difference makes the field check pass. A measure that makes a decision out of date, as the ZNWS account group does for the LIEF mapping, leaves the check as a **warning**: the owner still has to approve the new mapping version so the next build is right.
+
+   ![The field check is a warning, not a failure](/img/data-migration/load/42.png)
+
+Missing records that an accepted risk said the target would refuse are reported the same way: **refused as accepted**, counted but not opened as discrepancies. For suppliers and customers still missing with no accepted risk, Postload Validation asks the target why. The finding then carries SAP's reason, for example *the number is not within the account group's interval*, instead of a bare "missing".
 
 ## When a load fails
 
