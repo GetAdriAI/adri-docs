@@ -350,9 +350,61 @@ Source: `adri-agents/docs/architecture/tenant-database-isolation.md` §14 and §
 
 Page: `docs/security-and-access/data-residency.md` (2026-12-09; images `static/img/security-and-access/data-residency/1-4.png`).
 
+### 3.8 Data Migration (from extraction in the source to records loaded in S/4HANA)
+
+Source:
+- adri-ai-ts `design-docs/data-migration-workbench-design.md` §8 (journeys)
+  and the manual test steps of §10.4–§10.22;
+- `design-docs/data-migration-flows-and-extensions-design.md` §9 and §14
+  (flows, load side, cutover controls);
+- adri-agents `enabler_sicf/guides/MIGRATION_COCKPIT_API_CATALOG.md` (the
+  load through the Migration Cockpit).
+
+**Shot on staging, run locally, not production** (decided 2026-12-11). The
+deployer builds staging from `origin/dev` and runs it on the laptop
+(`bin/build staging`, `bin/up staging`, `sudo bin/hosts staging on` so
+`dev.getadri.com` is this machine). Where staging blocks a step, use the
+local stack instead, and say so in this section. Never run the local
+services and the staging stack at the same time (memory): stop one before
+starting the other.
+
+Data: the fictional company **Northwind Foods** from `sap-demo-seed`
+(`fmcg/`): company code NWF1 on ED8 (ECC, client 800) holds its vendors,
+customers, materials, open purchase orders and requisitions, open
+receivables and number ranges; E81 (S/4HANA, client 100) holds the target
+org structure (NWF1, plants NW10 and NW30, purchasing org NW00) and a few
+records that clash with Northwind's numbers, as a pilot load would leave.
+The snapshot of both is in `sap-demo-seed/fmcg/snapshot*/`.
+
+Needs: a staging docs project (D-S1 to D-S4 below; the production one in
+§2.2 is not used).
+
+| # | Step | Owner | Status |
+|---|---|---|---|
+| DM0 | Stop the local services; `bin/build staging`; `bin/up staging`, then `bin/stack staging up -d --no-deps edge anthropic-proxy workflows-api workflows-worker www-client adri-agent-verse ydoc-provider fs_coordinator connector code-sandbox-runner` (the slim staging list leaves them out). On a laptop the computers are reached through SSH tunnels to abap-dev (`127.0.0.1:18017` runner, `18027` ingress; `env/staging/computer-hosts.env` overridden for the run, the original is `computer-hosts.env.bak-docs-local`: restore it afterwards). The staging connector's certificate had expired: `bin/connector-register staging` (needed adri-agents `a2fc2dc5a`, registration on the control-plane pool). | Claude | ✅ 2026-12-11 |
+| D-S1 | Staging sign-up as `admin@larkspur.test.getadri.com` (staging Stytch project `adri-ai-dev`, live environment), password set with `POST /v1/b2b/passwords/migrate` as in P1; password `ADRI_STAGING_DOCS_ADMIN_PASSWORD` in `~/.config/adrictl/secrets/staging-docs.env`. | Claude | ✅ 2026-12-11 |
+| D-S2 | Project **Larkspur Engineering** (Client) on staging, trial approved (staging `trial_requests` 1, `approve_trial(1, 365, 10, …)`), Computers granted (`pkg_entitlements` `platform.computers`), the admin given **Data Migration Lead** and **Data Migration** (Stytch member roles). | Claude | ✅ 2026-12-11 |
+| D-S3 | Context Engine › Systems: ED8 (source ECC) and E81 (target S/4HANA). My settings › Connections: ED8 as `ECCABAP013`, E81 as `S4HP02`. | Claude | ✅ 2026-12-11 |
+| D-S4 | A computer for the migration (abap-dev): `northwind-migration`, medium. | Claude | ✅ 2026-12-11 |
+| DM1 | The journey (pages below), each step run for real on ED8 and E81, shot at 1440×900 @2x with the red box. | Claude | ✅ 2026-12-11, 9 pages; the E81 load failed and is documented as such |
+| DM2 | A completed load of the Northwind suppliers into E81. The first Migrate run refused all 55 (account group LIEF numbers 351–399; the decision kept the NW numbers) after SAP had created the 55 business partners. Finished in place: account group ZNWS (copy of LIEF, range XX), grouping ZNWS, GPEX marked flexible (TBC001-XFLEXIBLE), all on E81K903915; supplier data added to the 55 partners with `sapmdbp` `mdbp_supplier_role_add` (dry run, then real; KTOKK ZNWS in the payload). Target extract `m9wjv`: 55 LFA1/LFB1/LFM1. Postload Validation `d79bb0c4-e555-4034-9ec9-0f0b1a8bbed2`: 55 present, 0 missing; gate Blocked on KTOKK (55) and STCD1/STCD2 (48) differences and the missing preload gate. Failures of the run: adri-agents `docs/DATA_MIGRATION_RUN_FINDINGS.md`. | Claude | ✅ 2026-12-11 (loaded; gate blocked on value differences, documented) |
+
+Pages written (`docs/data-migration/`, 2026-12-11; images `static/img/data-migration/<page>/<n>.png`, staging, 1440×900 @2x, red box; SAP Fiori shots of Migrate Your Data are 1512×806 @2x):
+- Overview: the journey from extraction to loaded records.
+- Before you start: roles, systems, SAP access, a computer.
+- Create a migration and set it up.
+- Extract from the source (org structure, master data, open items, number
+  ranges).
+- Decide: objects and approach, rules, mappings, transfer logic, number
+  ranges.
+- Build and check the load files.
+- Load into S/4HANA and validate the load.
+
 ## 4. What exists (fill in as you go)
 
 Names and IDs only, never secret values.
+
+**Staging (data migration docs, §3.8):** project Larkspur Engineering `organization-live-c862d213-9888-4a80-8e28-b0cbe801828a` (owner `admin@larkspur.test.getadri.com`, member `member-live-45ecb01d-095c-47e5-a766-00d280f99dc1`); landscape ED8 and E81; connections ED8 `sys_3d085fb2ea274f39`, E81 `sys_30d990df89b44ac1`; computer `cmp-a142f62c66cfe987`; migration **Northwind Foods: ECC to S/4HANA** `f5d8230d-6f55-4ce7-ac1d-ec9c7d779020`; kit programs deployed to ED8 in `$TMP`; E81 customizing request `E81K903915` (task `E81K903916`) holds the 38 storage locations Apply Org Configuration created, and account group / BP grouping `ZNWS` (T077K, TB001, TBC001) added for the kept NW numbers; E81 Migration Cockpit projects **Northwind Foods Mock 1** (OH3, staging tables hold 55 suppliers without roles) and **Northwind Foods Mock 1b** (OH4, the load); 55 business partners NW* in group GPEX created by the failed load, without supplier data; target extract run `m0ep2`; Postload Validation run `fe8d5703-10e4-418a-914d-605abca64da4` (gate Blocked).
 
 | Item | Value | Created |
 |---|---|---|
