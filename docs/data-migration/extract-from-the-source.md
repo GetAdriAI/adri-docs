@@ -73,7 +73,7 @@ The last step summarises what came in. For the org structure, **Review the scope
 
 ## Read the target too
 
-The org structure and the number ranges are also read in the **target** system: choose **Target** under **Read the client as** in the first step. The target's extract tells Adri which org units and ranges already exist there.
+The org structure and the number ranges are also read in the **target** system: choose **Target** under **Read the client as** in the first step. The target's extract tells Adri which org units and ranges already exist there. After a load, read the target's master data the same way (**Extract Master Data**, objects such as Suppliers and Business partners): Postload Validation compares it with the build. Read the number ranges again too, so the number-level check sees the levels after the load.
 
 ## Extract master data
 

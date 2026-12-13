@@ -24,9 +24,10 @@ Before the load, **Preload Readiness** asks the target system whether it would a
 
 Open the **Readiness** tab and, under the domain, select **Run Preload Readiness**. The step **Check the target accepts the load files** checks every object of the domain that has a finished build:
 
-- **Number range**: for suppliers and customers, each kept number through the business partner grouping, then the account group, then its interval. For materials, through the material type.
+- **Number range**: for suppliers and customers, each kept number through the business partner grouping, then the account group, then its interval. Records the target numbers at the load are checked too, by their grouping: if the grouping's account group has an external number range and doesn't take the business partner's number, SAP would ask for a supplier number the record doesn't have. For materials, through the material type.
 - **Check tables and fixed values**: every coded value of the load files against the target's own customizing (countries, purchasing organizations, currencies and so on). Each distinct value is asked once, however many records carry it.
 - **Payment terms**, **reconciliation accounts** (the G/L account exists in the company code and is a reconciliation account), **postal codes and regions**, and **IBANs**.
+- **Incoterms locations**: an Incoterm the target requires a location for, with no location in the load file.
 
 ![The target's answer for the load files](/img/data-migration/preload/1.png)
 
@@ -94,22 +95,24 @@ The staging approach takes SAP's own template for each migration object. Select 
 
 ![Download the template](/img/data-migration/load/8.png)
 
-Copy the rows of the object's load files into the template's sheets. For the suppliers:
+Then let the workbench fill it. On the **Load files** page, a finished build of a supported object (suppliers today) has **Fill Cockpit template**. Pick the XML file you downloaded and select **Fill the template**. The file is filled with the build's load files in your browser, ready for **Upload File**:
 
-| Template sheet | From the load file | Fields |
-|---|---|---|
-| General Data | `BUT000.csv`, `LFA1.csv`, `ADRC.csv` | key (`TARGET_KEY`), BP grouping, account group, name, search term, address, language |
-| BP Roles | one row per role | `FLVN00` (supplier) and `FLVN01` (purchasing) for every supplier |
-| Company Data | `LFB1.csv` | company code, reconciliation account, payment terms, payment methods |
-| Purchasing Organization Data | `LFM1.csv` | purchasing organization, currency, payment terms, Incoterms, GR-based invoice verification |
-| Tax Numbers | `LFA1-STCD1` | tax number category and number |
+| Template sheet | From the load file |
+|---|---|
+| General Data | `BUT000.csv`, `LFA1.csv`, `ADRC.csv`: the key (`TARGET_KEY`, or the source key for records the target numbers), BP grouping, account group, name, search term, address, language as its ISO code (`E` → `EN`) |
+| BP Roles | `FLVN00` (supplier) and `FLVN01` (purchasing) for every supplier |
+| Company Data | `LFB1.csv`: company code, reconciliation account, payment terms, every payment method, sort key |
+| Purchasing Organization Data | `LFM1.csv`: purchasing organization, currency, payment terms, Incoterms, GR-based invoice verification |
+| Industries | `LFA1-BRSCH`, with the target's industry system (enter it on the page) |
+| Tax Numbers | `LFA1-STCD1`, `STCD2`, `STCEG`, one row each, with the tax number category for the country |
 
-Keep the source number visible in the target: put `SOURCE:SOURCE_KEY` (for example `ed8-800:NW00001`) into the business partner's **External BP number** (`BPEXT`) and the source number into **Previous account number** (`LFB1-ALTKN`). Postload Validation reads these back when records are renumbered at the load.
+The source number stays visible in the target: the business partner's **External BP number** (`BPEXT`) gets `SOURCE:SOURCE_KEY` (for example `ek8-800:0000000605`) and **Previous account number** (`LFB1-ALTKN`) the source number. Postload Validation reads these back when records are renumbered at the load.
+
+Every value that can't go into the template is listed with the reason instead of being dropped, and the download says how many gaps there are. For example: industries when no industry system is given, or a VAT number whose country has no tax number category. A template that isn't the object's, already holds data, or misses a field is refused.
 
 :::caution
-- Edit the template in Excel, or keep its markup exactly when you fill it with a script: SAP rejects a file whose line endings or cell indexes differ from the template's ("The format of the uploaded file is wrong").
 - Every role needs its supplier in the same file: you can't upload the roles alone afterwards.
-- The language field in the template expects the ISO code (`EN`), not SAP's internal key (`E`).
+- Download the template again for each project: it belongs to its migration object.
 :::
 
 ## Upload, map and simulate
@@ -138,7 +141,7 @@ Keep the source number visible in the target: put `SOURCE:SOURCE_KEY` (for examp
 
    ![Confirm the mapping values](/img/data-migration/load/17.png)
 
-   A value the target doesn't accept stays **To be Confirmed**. Here the language came as `E`; map it to `EN` and confirm.
+   A value the target doesn't accept stays **To be Confirmed**: correct its target and confirm. (In this screenshot the language came as `E`, from a hand-filled template; the workbench's template writes the ISO code.) When a list is long, the last values load further down: scroll to the end before confirming, or a value stays open and the simulation refuses its records.
 
    ![Correct a value](/img/data-migration/load/18.png)
 
@@ -204,9 +207,9 @@ Open the **Readiness** tab and, under the domain, select **Run Postload Validati
 
    For the Northwind load: **expected 55, present 0, missing 55**, and no approved preload gate in this phase.
 
-5. **Complete the key maps** submits, for renumbered records, the next key map version with the numbers read back.
+5. **Complete the key maps** submits, for renumbered records, the next key map version with the numbers read back. An owner of the domain approves it; from then on every object and flow that refers to those records reads the new numbers.
 
-6. **Check the target's number levels** checks each internal interval that holds loaded keys has its level above the highest loaded key.
+6. **Check the target's number levels** checks each internal interval that holds loaded keys has its level above the highest loaded key. It reads the target's number range extract: when that extract is older than the target observation, a level below a loaded key is **inconclusive**, not a failure (the level may predate the load). Run **Extract Number Ranges** on the target after the load and check again.
 
 7. **Record the postload gate** records the checks and opens a discrepancy per finding. The gate is **Blocked** until they are resolved.
 
