@@ -42,7 +42,7 @@ You need the org structure extracts of the source and of the target first (see [
 
    ![The agent's treatments and its reasons](/img/data-migration/org-structure/3.png)
 
-   Here the agent merges plant NW20 into NW10. It found that NW20 still holds material plant views, valuation records, storage location stock and purchase order items, so the merge must carry them. The storage locations of NW20 follow their plant.
+   Here the agent merges plant NW20 into NW10. It found that NW20 still holds material plant views, valuation records, storage location stock and purchase order items, so the merge must carry them. The storage locations of NW20 follow their plant, and so do its valuation areas where valuation is at plant level: a plant that doesn't migrate takes its valuation area with it.
 
    - **Run the structural checks** checks the whole mapping: every assignment, every kind, every split, and the units that hold data in scope.
    - **Post the draft for the lead** posts it as a draft version.
@@ -52,7 +52,13 @@ You need the org structure extracts of the source and of the target first (see [
 The draft appears under **Setup › Org structure › Versions**, with its checks and the **target design**: every unit the target needs, whether the target already has it, and its assignments.
 
 1. Read the treatments and the target design.
-2. Select **Approve version 1** (or **Reject**). A newer draft replaces an older one.
+2. Select **Approve version 1** (or **Reject**). A newer draft replaces an older one. Approving checks the version again against the current extracts, which can take a few minutes; the page says so while it works, and you can leave it.
+
+A version whose checks fail can't be approved until its errors are fixed. A merge into a unit the target already has needs that unit in the target design: when a purchasing organization merges into the target's `1710`, the design lists `1710` too.
+
+### Change the mapping later
+
+When a later step shows the mapping is wrong, for example Preload Readiness finds that a unit you kept doesn't exist in the target, post a new version and the lead approves it again. Run **Propose with a workflow** with the correction in your words; or, without the agent, an analyst posts the corrected version through the workbench's API (the page has no editor yet). Every org field of every object reads the new approved version at the next build.
 
 ![Approve the org structure](/img/data-migration/org-structure/4.png)
 

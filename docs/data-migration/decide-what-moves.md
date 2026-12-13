@@ -89,6 +89,16 @@ Set each value's status to **Confirmed** and save the draft.
 
 ![A value map completed](/img/data-migration/decide-mappings/3.png)
 
+What the build needs from a mapping:
+
+- **Only confirmed values build.** A value left *proposed* refuses its records ("has no confirmed target value"), and so does a source value with two targets.
+- **Target values come from the target's own table.** The grouping takes values of TB001, not the account groups of T077K; an industry takes the target's T016 keys. When the agent proposes a value the target doesn't have, the draft keeps the source value without a target and says why. Read the target's table, or extract it, before confirming.
+- **The account group follows the grouping.** In S/4HANA the business partner grouping decides the supplier account group (TBC001) and whether the supplier gets the business partner's number. A grouping for records renumbered at the load needs an account group that takes that number.
+- **A rule is cases, not words.** A rule mapping gives each record its value from cases checked in order (*where `SPRAS` is filled, take `SPRAS`; where the country is `DE`, `D`*), then an otherwise value. A rule only in words gives no record a value.
+- **A blank optional field stays blank.** For a required field, a blank source value needs a decision: add a value-map entry for the blank (for example blank payment terms → `NT30`).
+
+A mapping that can give no record a value can't be submitted or approved: a rule with no cases and no otherwise value, a default without its value, a construct without its template, or a cross-reference without values. The editor says which.
+
 Then submit every draft for approval, and a second owner approves them, as for the rules.
 
 ![Approve a mapping](/img/data-migration/decide-mappings/4.png)

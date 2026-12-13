@@ -161,6 +161,7 @@ const sidebars: SidebarsConfig = {
         'data-migration/decide-what-moves',
         'data-migration/build-and-check-load-files',
         'data-migration/load-and-validate',
+        'data-migration/customizations-and-unique-requirements',
       ],
     },
     {

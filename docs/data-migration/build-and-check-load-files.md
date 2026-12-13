@@ -39,6 +39,18 @@ Select **Build with a workflow**. The workflow runs **Dm Build Load Files**:
 
    ![Review the builds](/img/data-migration/build/5.png)
 
+   The causes you'll meet most often, and where each is fixed:
+
+   | Cause | What it means | Fix |
+   |---|---|---|
+   | *X has no target value* | a source value the value map doesn't cover | add the value to the mapping, with its target |
+   | *X has no confirmed target value* | the value map has it, but not confirmed (or with two targets) | confirm one target in the mapping |
+   | *No rule case applies* | a rule mapping whose cases don't cover the record | add a case or an otherwise value |
+   | *merges into … which is not in the extract* | a duplicate whose surviving record the rules cut | decide the survivor again, or keep the survivor with an exception |
+   | waiting for numbers | a record the target numbers at the load | nothing: Postload Validation reads its number back |
+
+   A blank in an optional field isn't a cause: it stays blank.
+
 ## Read the result
 
 For the Northwind suppliers the build reads:
