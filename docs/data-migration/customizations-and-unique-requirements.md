@@ -227,6 +227,22 @@ The preview runs on the migration's computer and accounts for every row: in, out
 
 ![Rejected, with the cause](/img/data-migration/customizations/33.png)
 
+## A decision the business hasn't made: a switch
+
+The flow's result is a question only purchasing can answer, so it becomes a **switch** (**Flows › Switches**): its options, an owner (Milo) and a due date. A build that depends on it waits until the owner decides.
+
+![The switch, with its owner and due date](/img/data-migration/customizations/35.png)
+
+## Logic no step covers: a SQL capability
+
+Purchasing wants the list of Ariba IDs whose supplier doesn't move. That is a small piece of SQL, packaged as a **capability** (**Flows › Capabilities**): a manifest (inputs, output), one `SELECT`, and worked examples, small input tables with the expected output. The examples run twice on the migration's computer; a version whose examples fail, or answer differently twice, can't be submitted.
+
+![The capability, submitted with its examples passing](/img/data-migration/customizations/36.png)
+
+Another member with the Data Migration role reviews the code and approves it; its developer can't.
+
+![Milo reviews and approves the SQL](/img/data-migration/customizations/37.png)
+
 ## The evidence pack
 
 **Flows › Evidence** puts what an auditor asks for into one file: approved flows and capabilities with their code, approvals, worked examples, row accounting of the builds, reconciliations, digests and replays. This mock's pack holds the approved table definition; the Ariba flow is still a draft, so it isn't in it yet.
@@ -238,9 +254,9 @@ The preview runs on the migration's computer and accounts for every row: in, out
 What this run didn't need is there for the requirements it doesn't cover:
 
 - **Uploaded tables** for data that exists only as a spreadsheet.
-- **Flows** for scope that depends on other objects (join, match, filter, aggregate), with **switches** for decisions the business hasn't made yet.
+- **Flows** for scope that depends on other objects (join, match, filter, aggregate), and steps that branch on a switch.
 - **Reconciliations** of amounts per grouping, for objects with values such as open items and balances.
-- **SQL and Python capabilities** for logic no step covers, with worked examples and a second person's approval.
+- **Python capabilities**, the same way as SQL, for logic SQL can't express.
 - Sign-off of reconciliations, freeze at sign-off and replay, for finance and the auditors.
 
 ## In short
