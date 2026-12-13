@@ -58,7 +58,7 @@ A version whose checks fail can't be approved until its errors are fixed. A merg
 
 ### Change the mapping later
 
-When a later step shows the mapping is wrong, for example Preload Readiness finds that a unit you kept doesn't exist in the target, post a new version and the lead approves it again. Run **Propose with a workflow** with the correction in your words; or, without the agent, an analyst posts the corrected version through the workbench's API (the page has no editor yet). Every org field of every object reads the new approved version at the next build.
+When a later step shows the mapping is wrong, for example Preload Readiness finds that a unit you kept doesn't exist in the target, post a new version and the lead approves it again. Run **Propose with a workflow** with the correction in your words; or, without the agent, an analyst posts the corrected version through the workbench's API. Every org field of every object reads the new approved version at the next build.
 
 ![Approve the org structure](/img/data-migration/org-structure/4.png)
 
