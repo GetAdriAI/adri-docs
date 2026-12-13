@@ -243,6 +243,10 @@ Another member with the Data Migration role reviews the code and approves it; it
 
 ![Milo reviews and approves the SQL](/img/data-migration/customizations/37.png)
 
+Python works the same way, for logic SQL can't express: here a check that each Ariba ID follows the `AN`-number format, with examples for a good, a malformed and a blank ID. `run(inputs, params)` returns rows, each carrying the lineage of the rows it came from.
+
+![A Python capability with its examples passing](/img/data-migration/customizations/38.png)
+
 ## The evidence pack
 
 **Flows › Evidence** puts what an auditor asks for into one file: approved flows and capabilities with their code, approvals, worked examples, row accounting of the builds, reconciliations, digests and replays. This mock's pack holds the approved table definition; the Ariba flow is still a draft, so it isn't in it yet.
@@ -256,7 +260,6 @@ What this run didn't need is there for the requirements it doesn't cover:
 - **Uploaded tables** for data that exists only as a spreadsheet.
 - **Flows** for scope that depends on other objects (join, match, filter, aggregate), and steps that branch on a switch.
 - **Reconciliations** of amounts per grouping, for objects with values such as open items and balances.
-- **Python capabilities**, the same way as SQL, for logic SQL can't express.
 - Sign-off of reconciliations, freeze at sign-off and replay, for finance and the auditors.
 
 ## In short
