@@ -1,189 +1,231 @@
 ---
 title: Customizations and unique requirements
-description: How the Data Migration Workbench handles what no standard tool foresees — custom fields and tables, scoping by other objects, business switches, a second source, project-specific analyses and code — told through one migration with many unusual requirements.
+description: How the Data Migration Workbench handles what no standard tool foresees (custom fields and tables, a second source company, source-specific decisions, a target that is configured its own way), shown on a real consolidation of two SAP ECC companies into one S/4HANA system.
 ---
 
 # Customizations and unique requirements
 
-No two migrations are alike. Every company has its own custom fields and tables, rules that only make sense in its business, data that lives outside SAP, and decisions only its people can make. A tool that handles only the standard path pushes all of that into side spreadsheets and one-off programs, and with it goes the evidence of what was decided.
+No two migrations are alike. Every company has its own custom fields and tables, rules that make sense only in its business, and a target system configured its own way. A tool that handles only the standard path pushes all of that into side spreadsheets and one-off programs, and the evidence of what was decided goes with it.
 
-The workbench takes another route. Most "unique" requirements turn out to be combinations of a few general concepts: **datasets**, **flows** made of steps, **parameters and switches** that people decide, **reconciliations**, and **load methods**. What those cannot express is added on an **extension ladder**, up to SQL and Python that run on the migration's own computers. Each extension is approved like any other decision, and its results are auditable like any built-in step.
+The workbench takes another route. A requirement that looks unique is usually a combination of a few general concepts: **datasets**, **decisions** a named person approves (rules, mappings, number strategies, org mappings), **checks against the target**, and **validation after the load**. Anything those concepts can't express is added as an approved extension, such as a project table definition. Each extension is reviewed like any other decision.
 
-This page tells that through one migration with many unusual requirements.
+This page shows that on a real run: the supplier master of two companies consolidated into one S/4HANA system, including what went wrong and how it was put right.
 
-## The story: Northwind Foods and Harbor Provisions
+> In every screenshot, the red box shows where to focus.
 
-**Northwind Foods**, the food manufacturer of this guide, moves from SAP ECC (ED8) to S/4HANA (E81). Halfway through planning it acquires **Harbor Provisions**, a seafood distributor on its own ECC client. Harbor's data must land in the same S/4HANA system on the same go-live date. The business brings a list of requirements:
+## The run behind this page
 
-| # | Requirement | Where it lands in the workbench |
-|---|---|---|
-| 1 | Harbor's suppliers carry a halal and organic certificate in a custom field (`LFA1-ZZCERT`, `LFA1-ZZCERT_TO`); it must survive | [Custom fields](#custom-fields-that-must-survive) |
-| 2 | Supplier audits live in a custom table, `ZNW_SUPPLIER_AUDIT`, no extraction program knows | [Tables the kit doesn't read](#tables-and-files-the-kit-doesnt-read) |
-| 3 | The list of recall-critical cold-store equipment exists only as a spreadsheet | [Tables the kit doesn't read](#tables-and-files-the-kit-doesnt-read) |
-| 4 | Customers move only if they had an order or an open item in the last 24 months, in either company | [Scope by other objects](#scope-that-depends-on-other-objects) |
-| 5 | Batches that expire before go-live don't move | [Scope by other objects](#scope-that-depends-on-other-objects) |
-| 6 | Corrective maintenance history moves for recall-critical equipment only, three years, without costs | [Scope by other objects](#scope-that-depends-on-other-objects) |
-| 7 | The prior year's ledger moves as monthly totals, the current year in full | [Reshaping records](#reshaping-what-a-record-becomes) |
-| 8 | Only the latest temperature reading per cold-store measuring point moves | [Reshaping records](#reshaping-what-a-record-becomes) |
-| 9 | Harbor sells fish by the case; Northwind's S/4HANA sells by the kilogram | [Reshaping records](#reshaping-what-a-record-becomes) |
-| 10 | Open sales orders: reprice in S/4HANA, or carry the ECC prices? Sales hasn't decided | [Business switches](#decisions-the-business-hasnt-made-yet-switches) |
-| 11 | Harbor's plant `1000` and Northwind's plant `1000` are different plants; payment term `Z030` means 30 days in one company and 45 in the other | [Two sources become one](#two-sources-become-one) |
-| 12 | The same supplier exists in both companies under different numbers, and the two companies' supplier numbers collide | [Two sources become one](#two-sources-become-one) |
-| 13 | Purchasing wants to see stale purchase orders before deciding what to close in ECC | [Logic no step covers](#logic-no-step-covers-sql-and-python) |
-| 14 | Harbor keeps allergen statements as free text; S/4HANA needs them as classification values | [Logic no step covers](#logic-no-step-covers-sql-and-python) |
-| 15 | Kept supplier numbers must fit the target's number ranges; and a quality team keeps changing S/4HANA customizing during the mocks | [The target's side](#the-targets-side) |
-| 16 | Quality notifications have no Migration Cockpit object; credit limits must load after open items; maintenance scheduling switches on only after the load | [The target's side](#the-targets-side) |
-| 17 | Finance signs off every stock and ledger balance, and the external auditor wants to see how custom code was controlled | [Proving it](#proving-it-to-finance-and-the-auditors) |
+**Northwind Foods** moves from SAP ECC (ED8) to S/4HANA (E81). Halfway through planning it acquires **Harbor Provisions**, whose data sits in its own ECC client (EK8, client 800, company code 3000). Harbor's suppliers must land in the same S/4HANA system, in the same mock.
 
-None of these needed a change to the workbench. Each became either data, a step, a decision or, three times, a small piece of approved code.
+| Requirement | Where it was handled |
+|---|---|
+| Harbor has custom fields and custom tables of its own | [Custom fields](#custom-fields-and-short-material-numbers) |
+| Harbor keeps its suppliers' Ariba IDs in a custom table no extraction program reads | [A table no program reads](#a-table-no-extraction-program-reads) |
+| The same suppliers exist in both companies, and Harbor's account groups mean nothing in Northwind's | [Two sources become one](#two-sources-become-one) |
+| Harbor's company code and purchasing organization merge into existing S/4HANA units | [The org structure](#the-org-structure) |
+| Northwind keeps its supplier numbers; Harbor's collide with them | [Numbers](#numbers-keep-for-one-source-renumber-the-other) |
+| Only suppliers active in the last 24 months move, plus every one with an open item | [Which suppliers move](#which-suppliers-move) |
+| Several fields map differently per source, and some rules exist only in words | [Mappings that differ by source](#mappings-that-differ-by-source) |
+| S/4HANA is configured its own way: groupings, number ranges, Incoterms | [The target's side](#the-targets-side) |
 
-## The extension ladder
+## Custom fields and short material numbers
 
-Every gap is closed on the lowest rung that can close it:
+**Readiness › Conversion readiness** extracts each source's Dictionary and reads it before anyone maps a field. On Harbor's client it found 107 custom fields on standard tables, 50 of them filled. The review separates SAP-standard Z names (`ZTERM`, `ZUONR`) from real customer appends: sales-item fields `Z_PRS_*`, `ZZDEA_LICENSE` on sales items, `ZZ_FUL` on the business partner.
 
-| Rung | What | Written by | Example from the story |
-|---|---|---|---|
-| **L0** | data: an uploaded table, a parameter, a value map | the business, an analyst | the recall-critical equipment list |
-| **L1** | an **expression** in a step | an analyst | "expires before the reference date" |
-| **L2** | a **SQL step** (DuckDB SQL) | the data team | stale purchase orders |
-| **L3** | a **Python step** | the data team | allergen statements to classification values |
+![Custom fields found on Harbor's client](/img/data-migration/customizations/1.png)
 
-Everything is computed on the **computers assigned to the migration** (**Flows › Compute**), never in your browser and never on Adri's servers. SQL and Python run there isolated: no network, no secrets, no clock (the reference date is a parameter) and no randomness, so the same inputs always give the same result.
+It also lists the material number fields of custom tables that are shorter than S/4HANA's 40 characters: 431 on Harbor, none of them filled. That is a code change for the developers, not a data problem.
 
-## Tables and files the kit doesn't read
+![Short material number fields in custom tables](/img/data-migration/customizations/2.png)
 
-**The custom table (requirement 2).** The extraction kit reads the standard tables of each object; `ZNW_SUPPLIER_AUDIT` is Northwind's own. A member of the data team adds it as a **project table definition** (**Flows › Extraction catalog**): the table, its key and identity fields, and how to select it. Here that's by the keys of a table already read: the audits of the suppliers in `LFA1`. The definition is a reviewed change. Its author can't approve it; the lead approves it before it runs against a production client. From then on, **Extract Master Data** reads the table with the rest, and its rows are a dataset like any other.
+Because the extraction programs read the Dictionary with each bundle, custom fields arrive with their records. A field that must survive is then mapped like any other (see [Decide what moves](./decide-what-moves.md#how-each-field-maps-mappings)).
 
-The lead also selects which **kit families** the migration needs at all. Northwind has no service management, so nobody is asked for inputs it will never use.
+## A table no extraction program reads
 
-**The spreadsheet (requirement 3).** Maintenance keeps the recall-critical equipment in Excel. Someone uploads it under **Extracts › Upload a table**, as a table of the project's own (`CRITICAL_EQUIPMENT`), with its key field and a note on where it came from. The workbench checks it like an extract: rows against the count stated, no blank or repeated keys. A flow can then read it like any SAP table.
+Harbor's purchasing team keeps each supplier's Ariba ID in its own table, `ZARIBA_VENDOR`. The extraction kit reads the standard tables of each object, not Harbor's.
 
-The same path takes a whole object that only exists as an export, such as Harbor's legacy cold-store system. Records from an uploaded file never count as evidence of activity: a rule that needs "last activity" on such records is inconclusive, never "old".
+A data-team member adds the table as a **project table definition**: the table, its role (a dependent of the supplier), how to select it (by the supplier keys already read, `LFA1-LIFNR` into its `VENDOR` field), and its identity fields. The definition is a reviewed change. Its author can't approve it. Approving it takes another member with the **Data Migration** project role, and because it runs against a production client, a **migration lead**: here, Lena.
 
-## Custom fields that must survive
+![The table definition, submitted for review](/img/data-migration/customizations/3.png)
 
-**Requirement 1.** Harbor's certificate fields are a customer append on the supplier table.
+![The lead approves the definition](/img/data-migration/customizations/4.png)
 
-1. **Find them.** **Readiness › Conversion readiness** lists the custom (`Z`/`Y`) fields of the standard tables the migration moves, with how many records fill them. Fields nobody fills don't need a decision.
-2. **Read them.** The extraction programs read the ABAP Dictionary with each bundle, appends and custom fields included, so the custom fields arrive with the records.
-3. **Map them.** S/4HANA got matching fields on the business partner (a customer extension done by the functional team). In **Decide what moves**, the mapping for the extended template maps `LFA1-ZZCERT` to the target field, like any other mapping, and is approved by the domain owner.
-4. **Load them.** The standard Migration Cockpit template has no column for a customer field. The supplier object's load method is therefore a **custom template**: the Cockpit object extended for the new fields (in LTMOM), and the workbench writes the load file in that template's shape. It refuses to build when a mapped field has no source column, rather than writing an empty one the load would accept.
+From then on **Extract Master Data** writes the definition into the kit's catalog on the SAP application server and reads the table with the rest. Its 13 rows are a dataset like any other.
 
-The same holds for Harbor's material numbers, which some custom tables store in 18 characters: Conversion readiness lists material number fields of custom tables shorter than S/4HANA's 40.
+![ZARIBA_VENDOR read with the standard tables](/img/data-migration/customizations/5.png)
 
-## Scope that depends on other objects
-
-A disposition rule decides from the record's own fields. These three requirements need more, so each becomes a **flow**: a graph of steps from inputs to the target. You open it under **Flows › Flows**, start from an object's default flow, and add steps. The editor checks every step's columns before it runs. **Preview** builds it on a computer and shows, per step, rows in, out, left out and rejected.
-
-**Active customers (requirement 4).** The flow takes the customers of both sources and keeps those that appear in the built open items or open sales orders (**match**), or whose last order falls within the window (**filter**). The 24 months are a parameter the domain owner approves; the flow's author doesn't decide them.
-
-**Expiring batches (requirement 5).** A **filter** with an expression: keep the batch when its shelf-life expiration date is after the reference date. Batches that fail it aren't silently dropped. They are listed as *left out* with the step that left them out, so the quality team can check the list.
-
-**Corrective history (requirement 6).** Orders are joined to their equipment (**join**, expecting exactly one match), kept when the equipment is on the uploaded `CRITICAL_EQUIPMENT` list (**match**) and within three years (**filter**). Then the cost fields are blanked (**clear**) and the history flag set (**set**).
-
-Every step guarantees the same things, whoever wrote it:
-
-- **Every row is accounted for.** Rows in equal rows out plus left out plus rejected, at every step. A join that finds no match, or two where one was expected, rejects the row with its cause.
-- **Every built row knows where it came from.** Its source keys travel with it, through totals too.
-- **Amounts stay in their currency.** A total never adds euros to dollars, or kilograms to cases; the flow is refused before it runs.
-
-## Reshaping what a record becomes
-
-**Prior year as monthly totals (requirement 7).** The ledger object gets two **contributions**: the current year in full, and the prior year through **unpivot** (the period columns of the totals table into one row per period) and **aggregate** (per account, company code, profit center, period and currency). The target is the union of its contributions. A row two contributions both produce is a finding, never a double load.
-
-**The latest reading (requirement 8).** A **window** step keeps the latest reading per measuring point.
-
-**Cases to kilograms (requirement 9).** The order items are joined to Harbor's unit conversions, and a **derive** step computes the quantity in kilograms with an expression. Items whose material has no conversion are rejected with that cause, not loaded with the wrong quantity.
-
-## Decisions the business hasn't made yet: switches
-
-**Requirement 10.** Sales can't yet say whether open orders are repriced in S/4HANA or carry the ECC prices. The data team doesn't wait, and doesn't guess.
-
-A **switch** (**Flows › Switches**) names the decision and its options (*reprice*, *carry the ECC prices*) and has an owner and a due date. The sales-order flow **branches** on it: under *reprice* the price fields are cleared and the pricing conditions don't contribute; under *carry* they do. Both arms are built and previewed. Until the owner decides, the sales orders don't build, and readiness names the missing decision.
+:::tip
+Approving an extraction definition needs both: a reviewer with the Data Migration role, and a lead. Give the reviewers the role under **Project settings › Members** before you ask them; otherwise the approval is refused, one requirement at a time.
+:::
 
 ## Two sources become one
 
-**Org units (requirement 11).** On **Setup › Org structure**, each source's units are mapped into the one target structure: Harbor's plant `1000` becomes target plant `HP10`, and its company code merges into a new one. The workbench checks the mapping as a whole: a plant's target must belong to its company code's target. Every org field of every object reads this one mapping.
+**Extract for Consolidation** reads both companies' suppliers side by side. Of the 894 suppliers in scope, **Analyse Consolidation Conflicts** groups what needs a decision: suppliers that are the same business in both companies (tax number, bank account, address, name), and code values one company uses that the approved mappings don't cover.
 
-**Code values.** Under **Conflicts › Configuration and code values**, `Z030` is mapped per source: to a 30-day term from Northwind, to a 45-day term from Harbor.
+![The consolidation extract](/img/data-migration/customizations/6.png)
 
-**Duplicates and colliding numbers (requirement 12).** **Analyse Consolidation Conflicts** finds suppliers that are the same business across both sources (tax number, bank account, address, name), and the owner chooses the surviving record under **Conflicts › Master data identity**. **Analyse Number Ranges** projects both sources into the business partner namespace and counts the collisions. The owner decides per range: keep, offset or renumber. The decision creates **key maps**, and every object that refers to a supplier (open items, purchase orders) reads the new keys from them. See [Decide what moves](./decide-what-moves.md#how-numbers-move-number-ranges).
+![The conflicts brief](/img/data-migration/customizations/7.png)
 
-## Logic no step covers: SQL and Python
+Harbor brought 23 supplier account groups the Northwind mapping didn't know. The owner chose to add them to the business partner grouping mapping as a new draft version.
 
-Three requirements needed code. Code is allowed, including for ledger data, and is controlled like the decisions around it. It is packaged as a **capability** (**Flows › Capabilities**) with:
+![The decision recorded](/img/data-migration/customizations/8.png)
 
-- a manifest: inputs, parameters with bounds, outputs;
-- **worked examples**: small input tables with the expected output, run twice on every version. A version whose examples fail, or that answers differently twice, can't be submitted.
+:::note
+Account groups and business partner groupings are different code lists: `LIEF` is an account group (T077K), `BP02` a grouping (TB001). The conflicts analysis now proposes values of the *target* field from the target's own table, and a proposed value outside it lands in the draft without a target, with a note, for the owner to decide.
+:::
 
-**Stale purchase orders (requirement 13).** An L2 SQL **method**: open items with no goods receipt or invoice for *n* months (a parameter between 3 and 60), per buyer and plant. Its result is a brief with two options for the owner: **close in the source**, which creates an action with the worklist for the buyers, or **migrate as an exception**. Each new extraction measures the worklist again until none remain.
+## The org structure
 
-**Allergen statements (requirement 14).** An L3 Python **step**: it reads Harbor's free-text allergen notes and returns the classification values S/4HANA needs. Statements it can't read with confidence aren't guessed: they are left out by the step and listed for quality to classify.
+**Propose Org Mapping** proposed where each unit of each source goes. Northwind keeps its units (company code `NWF1`, purchasing organization `NW00`). Harbor's company code `3000` merges into E81's `1710`; Harbor's 49 demo plants don't migrate, and their valuation areas follow them. The lead approves the mapping as a whole, and every org field of every object reads it.
 
-An agent may draft a capability from a description or from the strategy document. A person submits it and becomes its developer. Then:
+![The org mapping](/img/data-migration/customizations/9.png)
 
-- **Another member with the Data Migration role reviews and approves the code.** The developer never can.
-- **The owner of the target approves using it there.** For a target that must reconcile to the ledger, the lead approves too.
-- **A new version is a new approval.** Flows keep the version they were approved with until their owner moves them.
-- **Sharing is opt-in.** The developer may share it with the customer's other migrations, which approve it again for their own use. A capability that proves general is taken into Adri's own library as a built-in step.
+The first proposal kept Harbor's purchasing organization `3000` as a new unit, with "merge into 1710" left as an open question. The target answered it: Preload Readiness found that E81 has no purchasing organization `3000` and refused the 47 suppliers that used it. The analyst posted a version that merges it into `1710`, the checks passed, and the lead approved it.
+
+![The revised org mapping, waiting for the lead](/img/data-migration/customizations/10.png)
+
+## Numbers: keep for one source, renumber the other
+
+**Analyse Number Ranges** projected both companies into S/4HANA's business partner namespace: 2,505 supplier numbers collide. The decision creates one **key map** per source:
+
+- Northwind **keeps** its numbers (`NW00001`…).
+- Harbor is **renumbered at the load**; Postload Validation reads the new numbers back.
+
+![The number range decision](/img/data-migration/customizations/11.png)
+
+Each key map is approved by an owner of the domain, never the person who proposed it.
+
+![An owner approves Harbor's key map](/img/data-migration/customizations/12.png)
+
+## Which suppliers move
+
+The time window rule moves suppliers with activity in the last 24 months. The owner added an exception: every supplier with an open item moves, however old its last activity. The rule says which evidence decides activity (FI items, both open and cleared), so the build doesn't guess.
+
+Of Harbor's 966 suppliers, 78 move; 888 are cut. Of Northwind's 80, 67 move.
+
+![The time window, per source](/img/data-migration/customizations/13.png)
+
+## Mappings that differ by source
+
+**Propose Mappings** drafts every target field of the supplier template; the domain owner approves them. Several needed the owner's hand.
+
+**Grouping and account group per source.** A value map can map the same field differently per source. Northwind's groups go to the grouping that keeps their numbers; Harbor's go to an internally numbered grouping, because Harbor is renumbered. The owner corrected the targets and confirmed each value; only confirmed values build.
+
+![The business partner grouping, per source](/img/data-migration/customizations/14.png)
+
+**A rule the build can run.** The language mapping was proposed as a rule in words ("copy the key where filled, else the country's language") with no cases. It was approved that way, and the next build refused every supplier: *No rule case applies*. The register shows such a mapping with the gap **No rule cases**.
+
+![A rule in words only](/img/data-migration/customizations/15.png)
+
+The owner wrote it as cases: copy `SPRAS` where it is filled, `D` for Germany, `S` for Spain, otherwise `E`.
+
+![The rule as cases](/img/data-migration/customizations/16.png)
+
+:::note
+A mapping that gives no record a value can no longer be submitted or approved: a rule with no cases or otherwise value, a default without its value, a construct without a template, a cross-reference without values. Propose Mappings now drafts rules as cases, or as manual input with the words kept.
+:::
+
+**Values of the target, not the source.** Harbor's industry keys (`FOOD`, `TRAD`…) don't exist in E81; the agent had proposed them unchanged because E81's industry table hadn't been read. The owner read E81's T016 and mapped each to its counterpart.
+
+![Industries mapped to E81's keys](/img/data-migration/customizations/17.png)
+
+**A blank that needs a business decision.** 31 Harbor suppliers have no payment terms, and the field is required. The owner decided they load with `NT30` (net 30) and the buyers review them after the load: a value-map entry for the blank source value. An *optional* field left blank, like the industry of 117 suppliers, simply stays blank.
+
+![Blank payment terms load as NT30](/img/data-migration/customizations/18.png)
+
+Each revision goes to the owner, Milo, with what changed from the approved version.
+
+![The owner approves a revision](/img/data-migration/customizations/19.png)
+
+## Build
+
+**Build Load Files** builds every record that moves from the current extracts and the approved decisions. A record that can't be built is a discrepancy with its cause, never a guess. Across the decisions above, the count of records that couldn't be built went from 78 to 145 to 32 to 1: the last is a Harbor duplicate whose surviving record was cut by the time window, and it stays on the worklist.
+
+![All suppliers to move are built](/img/data-migration/customizations/20.png)
+
+![The build history](/img/data-migration/customizations/21.png)
 
 ## The target's side
 
-**Will the target accept it? (requirement 15).** Harbor keeps its supplier numbers. Before anyone decides that, **Analyse Number Ranges** asks S/4HANA, with SAP's own checks, whether it accepts each kept number. **Preload Readiness** asks again before the load, for numbers and for every coded value of the load files. A refusal is fixed at its cause, or its risk is accepted by an owner and co-signed by the lead. See [Check that the target accepts the load files](./load-and-validate.md#check-that-the-target-accepts-the-load-files).
+### Preload Readiness asks the target
 
-**Changes made in the target.** When the quality team adds an inspection type in S/4HANA, or someone corrects records after a mock, they record it as a **measure** on the domain's **Target changes** tab. Postload Validation then explains the differences it causes instead of opening discrepancies. It also flags a measure that makes an approved mapping out of date. See [Record what you changed in the target](./load-and-validate.md#record-what-you-changed-in-the-target).
+Before the load, **Preload Readiness** asks E81, with SAP's own checks, whether it accepts each record. In this run it found three things over successive runs, each fixed at its cause:
 
-**How each object loads (requirement 16).** Under **Flows › Load side**:
+- 50 Northwind suppliers already in E81 from an earlier mock: an owner accepted the risk (they stay out of the load).
+- 11 new Northwind numbers that didn't fit the grouping's number range: Northwind moved to E81's grouping and account group set up for kept numbers.
+- Harbor's purchasing organization `3000` missing in E81: [merged into 1710](#the-org-structure).
 
-| Need | Setting |
-|---|---|
-| Quality notifications have no Cockpit object, and there are 30 of them | load method **manual entry**: the build writes a worklist with every target value, assigned as an action to its owner. Postload Validation checks the entered records like loaded ones. The workbench proposes this method for low volumes and says why. |
-| Credit limits only after open items and orders | **loads after**, on top of the order the references give. A cycle is refused. |
-| Maintenance scheduling switches on only after the last completion dates are in | an **after-load step**: an action with an owner, closed only when a reconciliation reads it back from the target |
-| Harbor has no rebate agreements | **confirmed empty**: the extracts' zero count is the evidence, the owner signs it, and a later extraction that finds rows reopens it |
-| Open orders must be closed in ECC first | **before-load steps** with worklists, measured on each extraction until none remain, or accepted by the owner with the reason |
+![E81 accepts every value, address, account and payment term](/img/data-migration/customizations/22.png)
 
-## Proving it to finance and the auditors
+### The load: SAP's Migration Cockpit
 
-**Requirement 17.** Custom code is acceptable to auditors when the result can be shown complete and accurate *whatever the code does*:
+The load runs in **Migrate Your Data** with staging tables (see [Load and validate](./load-and-validate.md)). The 88 suppliers E81 can take (77 Harbor, 11 new Northwind) went into SAP's template.
 
-- **Reconciliations** (**Flows › Reconciliations**) compare two sides at a grouping, with a tolerance per currency or unit: stock to the stock accounts per valuation class, the trial balance per company code and account. A reconciliation's source side may not read the custom code whose output it checks. **Finance signs off** each result; a result with differences is signed only with their explanation, and running it again needs a new sign-off.
-- **Freeze at sign-off.** When a mock is signed off, its versions are frozen. A change after that needs the lead and re-runs the affected reconciliations.
-- **Replay.** Any build can be re-run from its stored inputs and gives the same digest.
-- **The evidence pack** (**Flows › Evidence**), exported per mock and for cutover:
-  - flows, parameters and capability versions with their code;
-  - approvals;
-  - worked examples and their results;
-  - row accounting per target;
-  - reconciliations and sign-offs;
-  - replay results.
-- **Rehearsals** (**Flows › Rehearsals**) set each mock next to the one before, so growing confidence is something to read, not to claim.
+![88 suppliers transferred to the staging tables](/img/data-migration/customizations/23.png)
 
-## Starting from the strategy document
+The load files already hold E81's values, so every value mapping task maps a value to itself; only the language moves to ISO (`E`→`EN`).
 
-Northwind's migration strategy was a deck long before the workbench was set up. **Import Migration Strategy** (**Flows › Strategy**) reads it and posts drafts, each remembering its line in the document:
+![The mapping tasks](/img/data-migration/customizations/24.png)
 
-- the approach per object;
-- flows and their contributions, load methods and order;
-- switches with their owners;
-- planned reconciliations;
-- capability drafts for the custom logic it implies;
-- the tables still to extract;
-- open points as actions.
+The simulation found two things Preload Readiness had passed:
 
-The lead and the owners then decide the drafts like any other. Nothing the agent proposes is approved until a person approves it.
+- **76 Harbor suppliers: *Enter the external supplier number*.** E81's grouping `BP02` creates the supplier in account group `SUPL`, whose number range is external (351–399) and not the business partner's number. SAP wants a number Harbor's suppliers don't have.
+- **29 suppliers: *Enter part 2 of the Incoterms*.** E81 requires a location for those Incoterms, and the supplier mapping register had no location field.
+
+![What the simulation refused](/img/data-migration/customizations/25.png)
+
+The owner moved Harbor to E81's grouping whose suppliers take the business partner's own number, and the Cockpit's value mapping followed the approved mapping.
+
+![The Cockpit's grouping mapping follows the decision](/img/data-migration/customizations/26.png)
+
+58 suppliers migrated: 11 Northwind with their numbers, 47 Harbor renumbered. The 30 without an Incoterms location wait for the next mock.
+
+![58 suppliers migrated](/img/data-migration/customizations/27.png)
+
+:::note
+Preload Readiness now checks records the target numbers too, by their grouping (TBC001, T077K, NRIV), and checks Incoterms that need a location against TINC.
+:::
+
+### Postload Validation reads the target back
+
+**Extract Master Data** with **Read the client as: Target** read E81's suppliers back, and **Postload Validation** compared them with the build:
+
+- **Read back:** all 47 renumbered Harbor suppliers, from their old number in the business partner's external number (`EK8-800:0000000605` → `0020000028`). The key maps are complete; every object that refers to a Harbor supplier now reads its new number.
+- **Matches:** the account group, in all 107 compared records.
+- **Differences:** tax numbers (49), industry (6) and VAT numbers (2). The Cockpit template had been filled by a script that wrote industry and VAT not at all and tax numbers only for US suppliers. Postload Validation catches what the step outside the workbench dropped.
+- **Unknown records:** 97 suppliers E81 already had in those company codes. Record them as a measure, or read the target before the load, so they're expected.
+
+![Postload Validation: what differs from the build](/img/data-migration/customizations/28.png)
+
+![The decisions that landed](/img/data-migration/customizations/29.png)
+
+The postload gate is recorded as **blocked**, with its discrepancies, for the next mock.
+
+## What the next mock takes
+
+- Map the Incoterms location (`LFM1-INCO2`) and load the 30 suppliers waiting for it.
+- Fill the Cockpit template from every column of the load files (tax numbers by category, industry, VAT).
+- Decide the Harbor duplicate whose survivor was cut.
+- Have the lead approve the preload gate before the load.
+- Carry Harbor's Ariba IDs from `ZARIBA_VENDOR` to the new supplier numbers through the key map.
+
+## Other ways to extend
+
+What this run didn't need is there for the requirements it doesn't cover:
+
+- **Uploaded tables** for data that exists only as a spreadsheet.
+- **Flows** for scope that depends on other objects (join, match, filter, aggregate), with **switches** for decisions the business hasn't made yet.
+- **SQL and Python capabilities** for logic no step covers, with worked examples and a second person's approval.
+- **Reconciliations** with sign-off, freeze at sign-off, replay and the evidence pack, for finance and the auditors.
 
 ## In short
 
 | When the requirement is… | Use |
 |---|---|
-| data that isn't in an extraction program | a project table definition, or an uploaded table |
-| a custom field | the Dictionary read with the bundle, a mapping, a custom template |
-| "only the records that…" | a flow: filter, match, join, with parameters the owner approves |
-| a different shape (totals, latest, converted units) | aggregate, unpivot, window, derive |
-| a decision the business hasn't made | a switch, and a branch in the flow |
-| two sources | the org mapping, code mappings, survivors, number ranges and key maps |
-| a question specific to the project | a custom method, with options that create actions or exceptions |
-| logic nothing else covers | a SQL or Python capability, with worked examples and a second person's approval |
-| something the target must accept, or that changed in the target | target checks, accepted risks, measures |
-| proof | reconciliations with sign-off, freeze, replay and the evidence pack |
+| a custom field | the Dictionary read with the bundle, and a mapping |
+| a table no extraction program reads | a project table definition, approved by a reviewer with the Data Migration role and a lead |
+| a second company | the consolidation extract, conflicts, the org mapping, and a key map per source |
+| a field that maps differently per source | value maps by source, confirmed by the owner |
+| a rule | cases the build can run, not words |
+| a target configured its own way | Preload Readiness's target checks, then the Cockpit's simulation |
+| proof that the load is right | Postload Validation against the build, and the postload gate |
