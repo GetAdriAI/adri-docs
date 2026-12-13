@@ -247,6 +247,16 @@ Python works the same way, for logic SQL can't express: here a check that each A
 
 ![A Python capability with its examples passing](/img/data-migration/customizations/38.png)
 
+## Proving totals: a reconciliation
+
+A **reconciliation** (**Flows › Reconciliations**) totals two sides at one grouping and compares them within a tolerance, on the migration's computer. Here a flow totals Harbor's customer open items per company code, currency and debit/credit, and the reconciliation checks those totals against the extract itself, at tolerance 0. Its source side may not read custom code: a check is independent of what it checks. It passed over all four groups, and was signed off.
+
+![The reconciliation, passed and signed off](/img/data-migration/customizations/39.png)
+
+:::note
+The first run failed on equal amounts: the sums drifted in the last digits as floating-point numbers (1851043842.159997 against 1851043842.1599967). Flows and reconciliations now sum amounts as exact decimals.
+:::
+
 ## The evidence pack
 
 **Flows › Evidence** puts what an auditor asks for into one file: approved flows and capabilities with their code, approvals, worked examples, row accounting of the builds, reconciliations, digests and replays. This mock's pack holds the approved table definition; the Ariba flow is still a draft, so it isn't in it yet.
@@ -259,7 +269,6 @@ What this run didn't need is there for the requirements it doesn't cover:
 
 - **Uploaded tables** for data that exists only as a spreadsheet.
 - **Flows** for scope that depends on other objects (join, match, filter, aggregate), and steps that branch on a switch.
-- **Reconciliations** of amounts per grouping, for objects with values such as open items and balances.
 - Sign-off of reconciliations, freeze at sign-off and replay, for finance and the auditors.
 
 ## In short
