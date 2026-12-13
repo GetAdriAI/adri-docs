@@ -25,9 +25,20 @@
     {
       "pattern": "^[a-zA-Z0-9-]+(/[a-zA-Z0-9-]+)*(#[a-zA-Z0-9._-]+)*$",
       "comment": "Ignore relative paths without extensions - Docusaurus routes (with optional anchors)"
+    },
+    {
+      "pattern": "^https://(www\\.)?linkedin\\.com/",
+      "comment": "LinkedIn answers link checkers with 999; the pre-commit hook already skips it for config URLs"
     }
   ],
-  "aliveStatusCodes": [200, 206, 301, 302, 307, 308],
+  "aliveStatusCodes": [
+    200,
+    206,
+    301,
+    302,
+    307,
+    308
+  ],
   "retryOn429": true,
   "retryCount": 3,
   "fallbackRetryDelay": "5s",

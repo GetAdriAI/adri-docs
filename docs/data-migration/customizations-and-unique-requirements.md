@@ -186,6 +186,12 @@ The owner moved Harbor to E81's grouping whose suppliers take the business partn
 Preload Readiness now checks records the target numbers too, by their grouping (TBC001, T077K, NRIV), and checks Incoterms that need a location against TINC.
 :::
 
+### Fill SAP's template from the build
+
+In this mock the Cockpit template was filled by a script, which dropped fields (see below). The **Load files** page now does it: on a finished build, **Fill Cockpit template** takes the XML template downloaded from Migrate Your Data and fills it from the build's load files, in your browser. Every value it can't place is listed with the reason instead of being dropped. Here: 21 industries (the target's industry system isn't given) and 2 VAT numbers on US suppliers. SAP accepted the filled file: all 138 suppliers transferred to the staging tables.
+
+![SAP accepts the template the workbench filled](/img/data-migration/customizations/30.png)
+
 ### Postload Validation reads the target back
 
 **Extract Master Data** with **Read the client as: Target** read E81's suppliers back, and **Postload Validation** compared them with the build:
@@ -207,7 +213,25 @@ The postload gate is recorded as **blocked**, with its discrepancies, for the ne
 - Fill the Cockpit template from every column of the load files (tax numbers by category, industry, VAT).
 - Decide the Harbor duplicate whose survivor was cut.
 - Have the lead approve the preload gate before the load.
-- Carry Harbor's Ariba IDs from `ZARIBA_VENDOR` to the new supplier numbers through the key map.
+- Decide whether activity in Ariba counts: every Ariba-linked supplier was cut by the 24-month rule (see below).
+
+## Carry references to the new numbers: a flow
+
+Harbor's Ariba IDs refer to the old supplier numbers. Once Postload Validation has read the new numbers back and an owner has approved the key map, a **flow** carries them over: the `ZARIBA_VENDOR` extract, the approved key map as an input, and a `key_map` step from the old number (`VENDOR`) to the new one (`PARTNER`).
+
+![The flow: ZARIBA_VENDOR through the approved key map](/img/data-migration/customizations/31.png)
+
+The preview runs on the migration's computer and accounts for every row: in, out, left out and rejected, each rejection with its cause. Here all 13 rows were rejected, because none of the Ariba-linked suppliers has a new number: the 24-month rule cut every one of them. That is a question for purchasing, not a bug: either they are inactive, or activity in Ariba should count and the rule needs an exception.
+
+![Every row accounted for](/img/data-migration/customizations/32.png)
+
+![Rejected, with the cause](/img/data-migration/customizations/33.png)
+
+## The evidence pack
+
+**Flows › Evidence** puts what an auditor asks for into one file: approved flows and capabilities with their code, approvals, worked examples, row accounting of the builds, reconciliations, digests and replays. This mock's pack holds the approved table definition; the Ariba flow is still a draft, so it isn't in it yet.
+
+![The evidence pack](/img/data-migration/customizations/34.png)
 
 ## Other ways to extend
 
@@ -215,8 +239,9 @@ What this run didn't need is there for the requirements it doesn't cover:
 
 - **Uploaded tables** for data that exists only as a spreadsheet.
 - **Flows** for scope that depends on other objects (join, match, filter, aggregate), with **switches** for decisions the business hasn't made yet.
+- **Reconciliations** of amounts per grouping, for objects with values such as open items and balances.
 - **SQL and Python capabilities** for logic no step covers, with worked examples and a second person's approval.
-- **Reconciliations** with sign-off, freeze at sign-off, replay and the evidence pack, for finance and the auditors.
+- Sign-off of reconciliations, freeze at sign-off and replay, for finance and the auditors.
 
 ## In short
 
@@ -228,4 +253,5 @@ What this run didn't need is there for the requirements it doesn't cover:
 | a field that maps differently per source | value maps by source, confirmed by the owner |
 | a rule | cases the build can run, not words |
 | a target configured its own way | Preload Readiness's target checks, then the Cockpit's simulation |
-| proof that the load is right | Postload Validation against the build, and the postload gate |
+| references to renumbered records | a flow with the approved key map as an input |
+| proof that the load is right | Postload Validation against the build, the postload gate, and the evidence pack |
