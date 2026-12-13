@@ -236,6 +236,23 @@ Purchasing wants the list of Ariba IDs whose supplier doesn't move. That is a sm
 
 ![The capability, submitted with its examples passing](/img/data-migration/customizations/36.png)
 
+### Write the code where it runs
+
+The code is written in a code editor linked to the migration's computer, where the step will run. The line above the code says what runs it, here DuckDB 1.5.6; open it for the rules every step follows. As you type, or with **Ctrl+Space**, the editor completes:
+
+- for SQL: the step's tables (the manifest's inputs) and their columns, the parameters as `getvariable('name')`, and the DuckDB functions the computer has;
+- for Python: the inputs inside `inputs['…']`, the parameters inside `params['…']`, the columns inside a row's `['…']`, and the modules a step can import (the standard library and `duckdb`).
+
+![The editor completes a column of the step's input table](/img/data-migration/customizations/40.png)
+
+**Check and run the worked examples on the computer** checks the draft there before you save it. SQL is bound against tables shaped like the manifest's inputs, so a table or column that doesn't exist is marked where it is, with DuckDB's own message. Python is compiled, and an import the computer doesn't have is marked. A parameter the manifest doesn't declare is a warning.
+
+![A misspelt column, marked in the code](/img/data-migration/customizations/41.png)
+
+A draft with no errors runs its worked examples on the computer, twice, and shows the rows each returns.
+
+![The worked example passes, with the row it returns](/img/data-migration/customizations/42.png)
+
 Another member with the Data Migration role reviews the code and approves it; its developer can't.
 
 ![Milo reviews and approves the SQL](/img/data-migration/customizations/37.png)
