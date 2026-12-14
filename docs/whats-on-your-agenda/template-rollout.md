@@ -1,3 +1,3 @@
 # Template rollout
 
-This page is coming soon.
+The Adri team is documenting this feature. This page will be available soon.
