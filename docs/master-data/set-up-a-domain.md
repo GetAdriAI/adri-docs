@@ -49,6 +49,8 @@ Steps for an org level, like Finance, run once **for each company code** of the 
 
 Under the canvas, **View grants** says who fills which part: select a cell to switch between edit, read and hidden.
 
+To add or rearrange steps with the **+** buttons on the canvas, see [Build a workflow](./build-a-workflow.md).
+
 ![Who fills which view](/img/master-data/set-up-a-domain/5.png)
 
 ## Roles
