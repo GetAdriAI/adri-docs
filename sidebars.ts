@@ -173,6 +173,7 @@ const sidebars: SidebarsConfig = {
         'master-data/onboard-from-sap',
         'master-data/set-up-a-domain',
         'master-data/build-a-workflow',
+        'master-data/workflow-steps',
         'master-data/requests',
         'master-data/data-quality-and-duplicates',
         'master-data/governance',

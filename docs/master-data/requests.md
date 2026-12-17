@@ -83,4 +83,8 @@ If SAP refuses the record, the request shows SAP's message. A steward returns th
 
 To change a record that exists in SAP, choose the request type **change**. The domain's change workflow (**Change supplier** here) decides who fills in and approves it, and the change is posted the same way.
 
+To add org levels to a record, block it, or flag it for deletion, choose **extend**, **block** or **delete**, or start them from the record's page with **Extend…**, **Block…** and **Flag for deletion…**. See [Block, delete and extend](./workflow-steps.md#block-delete-and-extend).
+
+When a workflow tells you about a request, the message is on **Master data › Home**, under **Messages**.
+
 Next: [Data quality and duplicates](./data-quality-and-duplicates.md).

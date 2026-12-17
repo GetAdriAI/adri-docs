@@ -31,6 +31,8 @@ The kinds of step are:
 - **Merge**: the parts become one record, and the rules and SAP's field status are checked;
 - **Post to SAP**: the record is written to SAP.
 
+There are also steps the workflow runs itself or hands to others: Check, Decision, Join, Wait, Agent, Notify, Sub-workflow and Adri workflow. [Workflow steps](./workflow-steps.md) says what each does.
+
 ## 2. Say who does the step
 
 The new step is selected, and the panel on the right edits it. Northwind names the first step **Requester** and sets **Who fills** to **The requester**.
