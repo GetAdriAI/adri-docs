@@ -165,6 +165,23 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
+      label: 'Master Data',
+      collapsed: false,
+      link: {type: 'doc', id: 'master-data/index'},
+      items: [
+        'master-data/before-you-start',
+        'master-data/onboard-from-sap',
+        'master-data/set-up-a-domain',
+        'master-data/requests',
+        'master-data/data-quality-and-duplicates',
+        'master-data/governance',
+        'master-data/landscapes',
+        'master-data/keep-in-sync',
+        'master-data/command-line',
+      ],
+    },
+    {
+      type: 'category',
       label: 'SAP PI/PO',
       collapsed: false,
       link: {type: 'doc', id: 'pi-po/index'},
