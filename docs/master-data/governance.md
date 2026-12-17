@@ -13,6 +13,8 @@ Two kinds of decisions keep master data under control: changes to a **domain** (
 
 A domain is never changed in place. Select **Start a new version** on an active domain, make your changes, and select **Ask to activate**. The draft version is checked, then goes to its approvers; the author never approves their own change. Until it is approved, the active version stays in force.
 
+To drop a draft you no longer want, select **Discard draft**. The draft and all its changes are deleted; if it was waiting for approval, its request for approval is withdrawn. The active version is not touched. A domain's first version can't be discarded, because there is no earlier version to go back to.
+
 The domain's **History** tab lists each governance change with who asked, its status and when; select one to see what the version holds and who approved it. See [Set up a domain](./set-up-a-domain.md#activate-the-domain) for an approval step by step.
 
 ## Governance workflows
