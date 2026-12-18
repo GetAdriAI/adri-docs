@@ -36,20 +36,21 @@ Throughout this guide, we’ll follow **Northwind Foods**, a food manufacturer. 
 
 Your migration may have requirements beyond the standard steps. For example, you may need to migrate custom fields and tables, bring in data from outside SAP, define rules that depend on other objects, or apply project-specific logic. [Customizations and unique requirements](./customizations-and-unique-requirements.md) shows how the workbench handles these scenarios.
 
-## Where things are
+## Navigate the Adri Data Migration Workbench
 
-A migration opens on its **Overview**. The tabs across the top follow the journey:
+When you open a migration project in Adri, you land on the **Overview** tab. Use the tabs across the top to manage different parts of your migration.
 
-| Tab            | What it holds                                                                 |
-| -------------- | ----------------------------------------------------------------------------- |
-| **Setup**      | systems, scope, domains, people and roles, phases, the org structure          |
-| **Extracts**   | every extraction bundle and uploaded table, run by run                        |
-| **Objects**    | everything that is loaded, with its approach and where it stands              |
-| **Decisions**  | everything waiting on a person: approvals, decision briefs, exceptions, gates |
-| **Conflicts**  | number range and duplicate conflicts between sources and the target           |
-| **Actions**    | follow-up work, each with an owner and a due date                             |
-| **Load files** | the built files, per object                                                   |
-| **Flows**      | how each target is built, the migration's computers, the load side            |
-| **Validation** | checks of datasets against what was expected, and the discrepancies           |
-| **Readiness**  | the gates before and after the load                                           |
-| **Report**     | the migration's state for the people who follow it                            |
+| Tab            | What you can do                                                                                                                           |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Overview**   | See the overall migration progress, what needs your attention, and how ready each business domain is.                                     |
+| **Setup**      | Configure your migration's SAP systems, scope, business domains, people and roles, phases, and the org structure.                         |
+| **Extracts**   | Import extraction bundles, upload tables, and review the data collected during each extraction run.                                       |
+| **Objects**    | Catalog migration objects, define how much data to migrate for each, and track their progress through each stage.                         |
+| **Decisions**  | Review and approve proposed rules, mappings, transfer logic, exceptions, and other items awaiting your decision.                          |
+| **Conflicts**  | Investigate and resolve conflicting number ranges, duplicate identities, codes, and record placement across systems.                      |
+| **Actions**    | Assign and track tasks that need to be completed outside the workbench, such as cleaning up source data or configuring the target system. |
+| **Load files** | Check the order in which objects must be loaded, build and inspect load files, and populate SAP Migration Cockpit templates.              |
+| **Flows**      | Define how each target is built, the custom logic, manage computing resources, and configure extraction, loading, and reconciliation.     |
+| **Validation** | Investigate discrepancies, and track their resolution.                                                                                    |
+| **Readiness**  | Run pre-load and post-load checks, sign off on domain readiness, and compare results across migration phases.                             |
+| **Report**     | Review an audit trail of migration decisions, supporting evidence, and exceptions.                                                        |
