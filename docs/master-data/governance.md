@@ -43,6 +43,14 @@ Northwind sets up a board of the admin and Lena Lead with a quorum of one, makes
 
 Governance settings are themselves governed. Write why you are changing them, and select **Ask to change**: another project Admin approves the change before it applies. If you are the only Admin, the workbench says so, and nothing changes until there is a second one.
 
+## Org structure
+
+**Settings › Org structure** lists SAP's org units per system and org level: company codes, controlling areas, plants, purchasing and sales organizations, and so on. Adri copies them when a domain's model is read from SAP and at each sync. Which units Adri manages is the project's scope; changing it is a governance change that an Admin and a board member approve.
+
+Adri also copies how SAP assigns the levels to each other: which company codes a controlling area covers, which plants a purchasing organization buys for, which plants a sales organization and distribution channel deliver from. It finds these assignments in SAP's own configuration, so they need no setup. The **Assigned to** column shows them for each unit. A level that a domain doesn't use itself but that its levels are assigned to, such as the company codes of a cost center domain's controlling areas, is copied too.
+
+When units of one level are already in scope, the other levels show only the units SAP assigns to them, for example the controlling areas of the company codes in scope. Clear **Show only these** to see every unit, or select **Tick these** to choose all of the suggested units at once, then **Ask to change the scope**.
+
 ## Add people from SAP
 
 Under **Add people from SAP**, pick a system and search its SAP roles to see who holds them today. Inviting sends the project's invitation email; each person links their own SAP user when they first sign in (see [Before you start](./before-you-start.md#5-link-your-sap-user-and-let-adri-read-your-sap-access)).

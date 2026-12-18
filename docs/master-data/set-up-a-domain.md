@@ -44,12 +44,12 @@ A request is split into **views** that follow SAP's own screens: Address, Contro
 
 Under **Needed first**, the Views tab lists what has to be in place before the domain can be activated:
 
-- **Org levels**, such as the controlling area or the company code. Each is set up when its units are synced from SAP and chosen in **Governance › Org structure**.
+- **Org levels**, such as the controlling area or the company code. Each is set up when its units are synced from SAP and chosen in **Settings › Org structure**.
 - **Master data** that the domain's fields refer to, such as customers on a supplier. It is set up when another active domain manages it.
 
 Each open item says what is missing and where to fix it:
 
-- **Units in SAP but none in scope**: the item says how many units SAP has. Choose the ones Adri manages in **Governance › Org structure**.
+- **Units in SAP but none in scope**: the item says how many units SAP has. Select the link to open **Settings › Org structure** on the domain's system and that org level, and choose the units Adri manages there.
 - **No units in SAP**: the item names the SAP transaction that sets the org level up, such as OKKP for the controlling area. Adri finds it in SAP's implementation guide (IMG) when it reads the model. Create the units there, then read the model again. Where SAP has no transaction of its own, the item names the view to open in SM30.
 - **Master data no domain manages**: create a domain for it.
 
