@@ -68,4 +68,4 @@ Open **Master Data › Home**. Until the first domain exists, **Get started** li
 
 ![Get started on the Master Data home](/img/master-data/before-you-start/4.png)
 
-When every line shows a tick, [let onboarding read your SAP system](./onboard-from-sap.md), or create a domain from a template.
+When every line shows a tick, [let onboarding read your SAP system](./onboard-from-sap.md), or create a domain with **New domain**: Adri reads it from SAP.

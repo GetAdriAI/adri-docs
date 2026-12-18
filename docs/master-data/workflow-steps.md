@@ -88,7 +88,7 @@ An Adri workflow step asks someone to run one of the project's Adri workflows, s
 
 ## Block, delete and extend
 
-Starter templates come with a workflow for each request type:
+A domain comes with workflows for block and delete requests; domains drafted by onboarding also have one for extend requests (add it in the **Workflows** tab otherwise):
 
 - **Extend**: the requester names the record and the new org levels (company codes, purchasing organizations, plants, sales areas). The departments that fill those views on create fill them for the new org levels; a merge, a steward's approval and posting follow. An org level the record already has is refused: change it with a change request.
 - **Block**: the requester names the record, what to block and where. Suppliers are blocked for posting (per company code) and purchasing (per purchasing organization); customers for posting, and for sales orders, deliveries, billing and sales support (per sales area); materials by a purchasing status, for all plants or per plant. Leave the org levels empty to block everywhere. **Remove the block instead** lifts it.

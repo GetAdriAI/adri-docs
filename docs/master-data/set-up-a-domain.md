@@ -5,13 +5,26 @@ description: Shape a master data domain (model, views, rules, workflows, roles a
 
 # Set up a domain
 
-A **domain** describes one kind of master data: which SAP tables and fields it holds, how a request is split into views, which rules every record must meet, who fills in and approves what, and who may see which part. Onboarding drafts one for you ([Onboard from your SAP system](./onboard-from-sap.md)); you can also start from a template with **New domain**. Either way, a domain is a **draft version** until it is approved.
+A **domain** describes one kind of master data: which SAP tables and fields it holds, how a request is split into views, which rules every record must meet, who fills in and approves what, and who may see which part. Onboarding drafts one for you ([Onboard from your SAP system](./onboard-from-sap.md)); you can also create one with **New domain**, and Adri reads it from SAP. Either way, a domain is a **draft version** until it is approved.
 
 > In every screenshot, the red box shows where to focus.
 
 You need the **Master Data Architect** role. Open **Master Data › Domains** and select the domain. Northwind sets up **Supplier Master**, which onboarding drafted from ED8.
 
 Make your changes on the tabs, select **Save draft**, then **Ask to activate**. The tabs are described below in the order you'll usually visit them.
+
+## Create a domain
+
+1. On **Domains**, select **New domain**.
+2. Choose the **Home system**. It starts as the system selected at the top of the page.
+3. Under **Master data**, choose what the domain is for: suppliers, customers, business partners, materials, cost centers, G/L accounts, banks, equipment or functional locations. The list shows what Adri can read from the home system: on SAP S/4HANA, suppliers and customers are read as business partners.
+4. Give the domain a name, then select **Create and read from SAP**.
+
+Adri opens one existing record in SAP's display transaction, goes through its screens, and reads the tables and fields, the views with their names in every language, the value helps and SAP's field status. Nothing is changed in SAP. The read can take several minutes and runs on while you leave the page; its progress shows on the **Views** tab under **Read the model from SAP**. The result goes into the draft, with create, change, block and delete workflows to adjust.
+
+If the read can't reach a screen, the Views tab lists it under **Not read**. To read from another record, enter its key there and select **Read from SAP** again; **Show what it changes** lists the differences before you select **Take it into the draft**.
+
+For anything else, choose **Something else**: the domain starts empty, and you name the display transaction and a record under **Read the model from SAP**.
 
 ## Model
 
@@ -24,6 +37,21 @@ The SAP tables and fields the domain holds, with their business names, lengths a
 A request is split into **views** that follow SAP's own screens: Address, Control, Accounting information, Payment transactions and Purchasing data. Each view lists the fields it holds and the org level it belongs to: the header, each company code, or each purchasing organization.
 
 ![A view and its fields](/img/master-data/set-up-a-domain/2.png)
+
+### Needed first
+
+Under **Needed first**, the Views tab lists what has to be in place before the domain can be activated:
+
+- **Org levels**, such as the controlling area or the company code. Each is set up when its units are synced from SAP and chosen in **Governance › Org structure**.
+- **Master data** that the domain's fields refer to, such as customers on a supplier. It is set up when another active domain manages it.
+
+Defer an item to activate without it, or mark that it won't be created; both ask for a reason. Master data that only optional fields refer to shows as **only if used** and doesn't block activation. It becomes an item to decide when **Field usage** finds one of those fields filled in SAP.
+
+### Configuration it relies on
+
+Some fields take their values from SAP's configuration, such as functional areas on a cost center. The Views tab lists that configuration under **Configuration it relies on**, with the fields that use it and how many values SAP had at the last read. Adri offers those values in the fields. Changes to configuration come into SAP through transports, not through the domain, so there is nothing to decide here.
+
+If SAP has no values for configuration that a required field uses, the validation shows an error: no request could be posted until the configuration is set up in SAP. For an optional field, the list only warns that the field stays empty.
 
 ## Rules
 
