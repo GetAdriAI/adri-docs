@@ -142,7 +142,7 @@ Customers and suppliers become **business partners** in S/4HANA, so their number
    In the Northwind migration the suppliers are numbered NW00001 onwards, an alphanumeric range the target doesn't use for its own business partners. The owner chose **Keep every origin's numbers** for BU_PARTNER and for MATERIALNR.
 
    :::caution
-   Keeping numbers is a promise about the target: its business partner grouping, its supplier or customer account group and their number ranges must accept the kept numbers. In the Northwind mock the target's supplier account group only allowed 351–399, and the load failed on every supplier (see [Load and validate](./load-and-validate.md#when-a-load-fails)). Step 4 now catches this before the decision. When the target refuses a kept range, choosing **keep** creates a configure action, **Make the target accept the kept … numbers**, listing the refusals. Apply it before the load, or accept the risk at Preload Readiness.
+   Keeping numbers is a promise about the target: its business partner grouping, its supplier or customer account group and their number ranges must accept the kept numbers. Step 4 checks this before the decision: when the target refuses a kept range, choosing **keep** creates a configure action, **Make the target accept the kept … numbers**, listing the refusals. Apply it before the load, or accept the risk at Preload Readiness; otherwise the load fails on every record (see [Load and validate](./load-and-validate.md#when-a-load-fails)).
    :::
 
    ![Decide per range](/img/data-migration/numranges/6.png)

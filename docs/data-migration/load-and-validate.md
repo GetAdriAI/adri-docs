@@ -141,7 +141,7 @@ Every value that can't go into the template is listed with the reason instead of
 
    ![Confirm the mapping values](/img/data-migration/load/17.png)
 
-   A value the target doesn't accept stays **To be Confirmed**: correct its target and confirm. (In this screenshot the language came as `E`, from a hand-filled template; the workbench's template writes the ISO code.) When a list is long, the last values load further down: scroll to the end before confirming, or a value stays open and the simulation refuses its records.
+   A value the target doesn't accept stays **To be Confirmed**: correct its target and confirm. When a list is long, the last values load further down: scroll to the end before confirming, or a value stays open and the simulation refuses its records.
 
    ![Correct a value](/img/data-migration/load/18.png)
 

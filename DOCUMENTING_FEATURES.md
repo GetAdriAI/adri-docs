@@ -402,6 +402,59 @@ Pages written (`docs/data-migration/`, 2026-12-11; images `static/img/data-migra
 - Build and check the load files.
 - Load into S/4HANA and validate the load.
 
+### 3.9 Master Data (govern SAP master data across landscapes)
+
+Source: adri-agents `docs/PLAN_MASTER_DATA_WORKBENCH.md` (manual test steps and live test
+rows), with the design in `docs/DESIGN_MDM_*.md` (screens, workflows, landscapes, headless).
+
+Lead with what sets it apart (decided 2026-12-16):
+- **No unified model first:** promote a domain to another landscape and Adri works out the
+  differences itself (dictionaries, SAP's release changes, codes, org units, keys, existing
+  interfaces).
+- **Starts from your SAP, no MDM tool:** onboarding reads the SAP system and drafts domains,
+  rules and roles from the customer's own data.
+- **SAP-native governance:** requests follow SAP's views, access follows each person's SAP
+  authorizations (down to field groups), records post through SAP's own interfaces after
+  SAP's test run.
+- **Agents propose, people decide:** programs do what algorithms can, one agent per workflow,
+  agents never approve or post; four eyes, board, SAP security and policies; everything also
+  headless (CLI, API, agents).
+- Data masking for agents is not built; leave it out of the pages until it is.
+
+**Shot on staging, run locally** (as §3.8): same docs project, same personas. Never run the
+local services and the staging stack at the same time.
+
+Data: the Northwind Foods suppliers on ED8 (company code NWF1, ECC client 800) as the home
+landscape; E81 (S/4HANA, client 100) as the second landscape. Create test suppliers only
+(XADRI*/NW*): never customers or materials on ED8 (IDES jobs replicate them).
+
+Needs: §3.8's staging setup (DM0, D-S1 to D-S4).
+
+| # | Step | Owner | Status |
+|---|---|---|---|
+| MD0 | Staging built from `origin/dev` with the master data commits (adri-agents `adf862516`, adri-ai-ts `5daf50c1f` or later) and up as in DM0, plus the master data workflows in the workflow server's list. | Claude | ✅ 2026-12-17: images built on abap-dev, pushed to ECR and run locally; the `md-*` workflows added to `WORKFLOW_DIRS` in deployer `releases/staging.conf` |
+| MD1 | Master Data entitlement for Larkspur Engineering on staging (`pkg_entitlements` `platform.master_data`, `platform_feature`); Stytch roles **Master data architect** (admin) and **Master data steward** (admin, Lena Lead), Milo Member as a contributor. | Claude | ✅ 2026-12-17 (roles given in Settings › Members; admin's ED8 and E81 SAP users linked under My settings › SAP access) |
+| MD2 | The journey (pages below), run for real on ED8 and E81, 1440×900 @2x, red box. | Claude | ✅ 2026-12-17, 10 pages; landscape binding to E81 analysed and paired but not bound (see below) |
+
+Pages to write (`docs/master-data/`):
+- Overview: what it is and what sets it apart.
+- Before you start: the entitlement, roles, SAP systems and connections.
+- Onboard from your SAP system (MD Onboarding).
+- Domains: create from a template; model, views, rules (incl. code rules), roles, workflows,
+  access.
+- Requests: create, fill in, approve, check against SAP, post; changes; merges.
+- Data quality and duplicates.
+- Governance: domain versions, approvals, board, SAP security, policies.
+- Landscapes: promote a domain, the analysis, maps, the binding, changing the home.
+- Keep in sync with SAP: refresh, change detection.
+- Use it headless: `adri md`.
+
+Pages written (`docs/master-data/`, 2026-12-17; images `static/img/master-data/<page>/<n>.png`, staging, 1440×900 @2x, red box), listed in `sidebars.ts` after Data Migration:
+- `index` (overview, value propositions, the journey), `before-you-start` (4 shots), `onboard-from-sap` (8), `set-up-a-domain` (10), `requests` (9), `data-quality-and-duplicates` (4), `governance` (2), `landscapes` (3), `keep-in-sync` (6), `command-line` (no shots; commands from the CLI's source).
+- What was run on staging (Larkspur Engineering): MD Onboarding on ED8 (run `da7929c4`, three draft domains); Supplier Master v1 activated by Lena Lead; SUP-REQ-0001 (XADRI SPICE TRADERS, company code and purchasing organization 3000) filled by the admin, approved by Lena Lead, SAP test run, posted by Lena Lead as ED8 supplier **0000100658**; MD Refresh (2,000 records, 57 findings), Find duplicates (109 groups), MD Change detection from 20261216 (11 changes, 0000100658 recognised as the workbench's).
+- Lena Lead posts with an ED8 connection on ECCABAP013 (the only ED8 user; decided 2026-12-17). Sign her in with Stytch `passwords/authenticate` in the Larkspur org and hand the session to an isolated puppeteer tab through a one-shot localhost endpoint.
+- Not shown, by decision or because it failed: governance settings were filled but not applied (they need a second project Admin); the MD Landscape analysis workflow's agent step (its analysis call outlives the workflow's 5-minute fetch and then overwrites the binding draft); binding to E81 (43 gaps to decide). Avoid shots of IDES records named after people (e.g. the B-BHANU vendors).
+
 ## 4. What exists (fill in as you go)
 
 Names and IDs only, never secret values.

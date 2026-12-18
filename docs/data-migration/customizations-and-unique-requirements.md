@@ -71,7 +71,7 @@ Harbor brought 23 supplier account groups the Northwind mapping didn't know. The
 ![The decision recorded](/img/data-migration/customizations/8.png)
 
 :::note
-Account groups and business partner groupings are different code lists: `LIEF` is an account group (T077K), `BP02` a grouping (TB001). The conflicts analysis now proposes values of the *target* field from the target's own table, and a proposed value outside it lands in the draft without a target, with a note, for the owner to decide.
+Account groups and business partner groupings are different code lists: `LIEF` is an account group (T077K), `BP02` a grouping (TB001). The conflicts analysis proposes values of the *target* field from the target's own table; a proposed value the table doesn't have lands in the draft without a target, with a note, for the owner to decide.
 :::
 
 ## The org structure
@@ -113,7 +113,7 @@ Of Harbor's 966 suppliers, 78 move; 888 are cut. Of Northwind's 80, 67 move.
 
 ![The business partner grouping, per source](/img/data-migration/customizations/14.png)
 
-**A rule the build can run.** The language mapping was proposed as a rule in words ("copy the key where filled, else the country's language") with no cases. It was approved that way, and the next build refused every supplier: *No rule case applies*. The register shows such a mapping with the gap **No rule cases**.
+**A rule the build can run.** A rule maps values through cases, checked in order. The language mapping started as a rule in words only ("copy the key where filled, else the country's language"), which gives no record a value: the register shows it with the gap **No rule cases**, and it can't be submitted or approved until the gap is closed.
 
 ![A rule in words only](/img/data-migration/customizations/15.png)
 
@@ -122,10 +122,10 @@ The owner wrote it as cases: copy `SPRAS` where it is filled, `D` for Germany, `
 ![The rule as cases](/img/data-migration/customizations/16.png)
 
 :::note
-A mapping that gives no record a value can no longer be submitted or approved: a rule with no cases or otherwise value, a default without its value, a construct without a template, a cross-reference without values. Propose Mappings now drafts rules as cases, or as manual input with the words kept.
+The same holds for every kind of mapping that gives no record a value: a rule with no cases or otherwise value, a default without its value, a construct without a template, a cross-reference without values. Propose Mappings drafts rules as cases, or as manual input with the words kept for the owner.
 :::
 
-**Values of the target, not the source.** Harbor's industry keys (`FOOD`, `TRAD`…) don't exist in E81; the agent had proposed them unchanged because E81's industry table hadn't been read. The owner read E81's T016 and mapped each to its counterpart.
+**Values of the target, not the source.** Harbor's industry keys (`FOOD`, `TRAD`…) don't exist in E81. A value map can only propose target values from tables it has read, so the owner read E81's T016 and mapped each key to its counterpart.
 
 ![Industries mapped to E81's keys](/img/data-migration/customizations/17.png)
 
@@ -149,7 +149,7 @@ Each revision goes to the owner, Milo, with what changed from the approved versi
 
 ### Preload Readiness asks the target
 
-Before the load, **Preload Readiness** asks E81, with SAP's own checks, whether it accepts each record. In this run it found three things over successive runs, each fixed at its cause:
+Before the load, **Preload Readiness** asks E81, with SAP's own checks, whether it accepts each record. In this run it found three things, each fixed at its cause:
 
 - 50 Northwind suppliers already in E81 from an earlier mock: an owner accepted the risk (they stay out of the load).
 - 11 new Northwind numbers that didn't fit the grouping's number range: Northwind moved to E81's grouping and account group set up for kept numbers.
@@ -163,14 +163,14 @@ The load runs in **Migrate Your Data** with staging tables (see [Load and valida
 
 ![88 suppliers transferred to the staging tables](/img/data-migration/customizations/23.png)
 
-The load files already hold E81's values, so every value mapping task maps a value to itself; only the language moves to ISO (`E`→`EN`).
+The load files already hold E81's values, so every value mapping task maps a value to itself.
 
 ![The mapping tasks](/img/data-migration/customizations/24.png)
 
-The simulation found two things Preload Readiness had passed:
+Two rules of the target decide whether a record loads, and the simulation shows what SAP says when they aren't met. Preload Readiness checks both before the load:
 
-- **76 Harbor suppliers: *Enter the external supplier number*.** E81's grouping `BP02` creates the supplier in account group `SUPL`, whose number range is external (351–399) and not the business partner's number. SAP wants a number Harbor's suppliers don't have.
-- **29 suppliers: *Enter part 2 of the Incoterms*.** E81 requires a location for those Incoterms, and the supplier mapping register had no location field.
+- **Renumbered suppliers need a grouping that gives them the business partner's number.** E81's grouping `BP02` creates the supplier in account group `SUPL`, whose number range is external (351–399): SAP asks for a supplier number the records don't have (*Enter the external supplier number*, 76 Harbor suppliers).
+- **Some Incoterms need a location.** E81 requires one for those Incoterms (*Enter part 2 of the Incoterms*, 29 suppliers): map the location (`LFM1-INCO2`) or leave those suppliers for a later mock.
 
 ![What the simulation refused](/img/data-migration/customizations/25.png)
 
@@ -182,13 +182,10 @@ The owner moved Harbor to E81's grouping whose suppliers take the business partn
 
 ![58 suppliers migrated](/img/data-migration/customizations/27.png)
 
-:::note
-Preload Readiness now checks records the target numbers too, by their grouping (TBC001, T077K, NRIV), and checks Incoterms that need a location against TINC.
-:::
 
 ### Fill SAP's template from the build
 
-In this mock the Cockpit template was filled by a script, which dropped fields (see below). The **Load files** page now does it: on a finished build, **Fill Cockpit template** takes the XML template downloaded from Migrate Your Data and fills it from the build's load files, in your browser. Every value it can't place is listed with the reason instead of being dropped. Here: 21 industries (the target's industry system isn't given) and 2 VAT numbers on US suppliers. SAP accepted the filled file: all 138 suppliers transferred to the staging tables.
+On a finished build, the **Load files** page's **Fill Cockpit template** takes the XML template downloaded from Migrate Your Data and fills it from the build's load files, in your browser. Every value it can't place is listed with the reason instead of being dropped. Here: 21 industries (the target's industry system isn't given) and 2 VAT numbers on US suppliers. SAP accepted the filled file: all 138 suppliers transferred to the staging tables.
 
 ![SAP accepts the template the workbench filled](/img/data-migration/customizations/30.png)
 
@@ -198,7 +195,7 @@ In this mock the Cockpit template was filled by a script, which dropped fields (
 
 - **Read back:** all 47 renumbered Harbor suppliers, from their old number in the business partner's external number (`EK8-800:0000000605` → `0020000028`). The key maps are complete; every object that refers to a Harbor supplier now reads its new number.
 - **Matches:** the account group, in all 107 compared records.
-- **Differences:** tax numbers (49), industry (6) and VAT numbers (2). The Cockpit template had been filled by a script that wrote industry and VAT not at all and tax numbers only for US suppliers. Postload Validation catches what the step outside the workbench dropped.
+- **Differences:** tax numbers (49), industry (6) and VAT numbers (2) that reached SAP without the build's values. Postload Validation lists every field that differs from the build, so a value lost between the build and SAP is caught, whichever step lost it.
 - **Unknown records:** 97 suppliers E81 already had in those company codes. Record them as a measure, or read the target before the load, so they're expected.
 
 ![Postload Validation: what differs from the build](/img/data-migration/customizations/28.png)
@@ -221,7 +218,7 @@ Harbor's Ariba IDs refer to the old supplier numbers. Once Postload Validation h
 
 ![The flow: ZARIBA_VENDOR through the approved key map](/img/data-migration/customizations/31.png)
 
-The preview runs on the migration's computer and accounts for every row: in, out, left out and rejected, each rejection with its cause. Here all 13 rows were rejected, because none of the Ariba-linked suppliers has a new number: the 24-month rule cut every one of them. That is a question for purchasing, not a bug: either they are inactive, or activity in Ariba should count and the rule needs an exception.
+The preview runs on the migration's computer and accounts for every row: in, out, left out and rejected, each rejection with its cause. Here all 13 rows were rejected, because none of the Ariba-linked suppliers has a new number: the 24-month rule cut every one of them. That is a business question for purchasing: either they are inactive, or activity in Ariba should count and the rule needs an exception.
 
 ![Every row accounted for](/img/data-migration/customizations/32.png)
 
@@ -239,6 +236,23 @@ Purchasing wants the list of Ariba IDs whose supplier doesn't move. That is a sm
 
 ![The capability, submitted with its examples passing](/img/data-migration/customizations/36.png)
 
+### Write the code where it runs
+
+The code is written in a code editor linked to the migration's computer, where the step will run. The line above the code says what runs it, here DuckDB 1.5.6; open it for the rules every step follows. As you type, or with **Ctrl+Space**, the editor completes:
+
+- for SQL: the step's tables (the manifest's inputs) and their columns, the parameters as `getvariable('name')`, and the DuckDB functions the computer has;
+- for Python: the inputs inside `inputs['…']`, the parameters inside `params['…']`, the columns inside a row's `['…']`, and the modules a step can import (the standard library and `duckdb`).
+
+![The editor completes a column of the step's input table](/img/data-migration/customizations/40.png)
+
+**Check and run the worked examples on the computer** checks the draft there before you save it. SQL is bound against tables shaped like the manifest's inputs, so a table or column that doesn't exist is marked where it is, with DuckDB's own message. Python is compiled, and an import the computer doesn't have is marked. A parameter the manifest doesn't declare is a warning.
+
+![A misspelt column, marked in the code](/img/data-migration/customizations/41.png)
+
+A draft with no errors runs its worked examples on the computer, twice, and shows the rows each returns.
+
+![The worked example passes, with the row it returns](/img/data-migration/customizations/42.png)
+
 Another member with the Data Migration role reviews the code and approves it; its developer can't.
 
 ![Milo reviews and approves the SQL](/img/data-migration/customizations/37.png)
@@ -253,9 +267,6 @@ A **reconciliation** (**Flows › Reconciliations**) totals two sides at one gro
 
 ![The reconciliation, passed and signed off](/img/data-migration/customizations/39.png)
 
-:::note
-The first run failed on equal amounts: the sums drifted in the last digits as floating-point numbers (1851043842.159997 against 1851043842.1599967). Flows and reconciliations now sum amounts as exact decimals.
-:::
 
 ## The evidence pack
 
