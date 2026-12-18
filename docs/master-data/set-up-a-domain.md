@@ -24,7 +24,9 @@ Adri opens one existing record in SAP's display transaction, goes through its sc
 
 If the read can't reach a screen, the Views tab lists it under **Not read**. To read from another record, enter its key there and select **Read from SAP** again; **Show what it changes** lists the differences before you select **Take it into the draft**.
 
-For anything else, choose **Something else**: the domain starts empty, and you name the display transaction and a record under **Read the model from SAP**.
+For anything else, choose **Something else**: the domain starts empty. On the **Views** tab, under **Read the model from SAP**, enter the display transaction (for example AS03 for fixed assets) and select **Read from SAP**. Adri opens the transaction, sees what its first screen asks for, finds the table that holds those fields in SAP's dictionary and opens an existing record from it. To read a particular record, select **Add a field** for each field the first screen asks for and enter the record's values. If Adri can't find a table for what the screen asks for, it asks you to name a record this way.
+
+While a read or a field usage analysis runs, the page shows its latest steps, how long it has been running and how many calls it has made to SAP.
 
 ## Model
 
