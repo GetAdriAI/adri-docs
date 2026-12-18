@@ -47,13 +47,19 @@ Under **Needed first**, the Views tab lists what has to be in place before the d
 - **Org levels**, such as the controlling area or the company code. Each is set up when its units are synced from SAP and chosen in **Governance › Org structure**.
 - **Master data** that the domain's fields refer to, such as customers on a supplier. It is set up when another active domain manages it.
 
+Each open item says what is missing and where to fix it:
+
+- **Units in SAP but none in scope**: the item says how many units SAP has. Choose the ones Adri manages in **Governance › Org structure**.
+- **No units in SAP**: the item names the SAP transaction that sets the org level up, such as OKKP for the controlling area. Adri finds it in SAP's implementation guide (IMG) when it reads the model. Create the units there, then read the model again. Where SAP has no transaction of its own, the item names the view to open in SM30.
+- **Master data no domain manages**: create a domain for it.
+
 Defer an item to activate without it, or mark that it won't be created; both ask for a reason. Master data that only optional fields refer to shows as **only if used** and doesn't block activation. It becomes an item to decide when **Field usage** finds one of those fields filled in SAP.
 
 ### Configuration it relies on
 
 Some fields take their values from SAP's configuration, such as functional areas on a cost center. The Views tab lists that configuration under **Configuration it relies on**, with the fields that use it and how many values SAP had at the last read. Adri offers those values in the fields. Changes to configuration come into SAP through transports, not through the domain, so there is nothing to decide here.
 
-If SAP has no values for configuration that a required field uses, the validation shows an error: no request could be posted until the configuration is set up in SAP. For an optional field, the list only warns that the field stays empty.
+If SAP has no values for configuration that a required field uses, the validation shows an error: no request could be posted until the configuration is set up in SAP. The error and the list name the SAP transaction that sets it up, when Adri finds one. For an optional field, the list only warns that the field stays empty.
 
 ## Rules
 
