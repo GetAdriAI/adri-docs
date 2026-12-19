@@ -21,6 +21,20 @@ You need the org structure extracts of the source and of the target first (see [
 
 > In every screenshot, the red box shows where to focus.
 
+## The target design
+
+At the top of **Setup › Org structure**, **Target design** shows the org structure the target system should have at go-live, as a tree. Each unit says whether the target has it (**in target**), whether it still has to be created (**to create**), or whether the target has it somewhere else in the tree (**changed**), and where it comes from in the source: "from ECC NW11 · kept", "merged in", "new: no source unit".
+
+To start a design without the workflow, choose where it starts from:
+
+- **Copy the source structure**: every unit of the migration's scope (Setup › Scope) on the source system, with what it belongs to, each kept under its own code. This is the usual start for a target that holds no data yet.
+- **Start blank**.
+- **What the target has**: the target system's own units.
+
+Each start posts a new draft version for the lead, like the workflow does. The **Checks** beside the tree say what is wrong in sentences: a unit that belongs to nothing, a code longer than the target allows, company codes that share a controlling area (SAP checks their fiscal years and currencies when the configuration runs). **Creating it** lists what the target still needs, in SAP's order.
+
+When the lead approves a version, the units to create also appear in Master Data's org structure for the target system, marked **planned in a migration**, until **Configure the target** has created them and Adri reads them back.
+
 ## Propose the mapping
 
 1. Open **Setup › Org structure** and select **Propose with a workflow**.
