@@ -13,37 +13,44 @@ Here’s how the workbench works:
 - **You can trace what moved and why.** Each record can be traced back to its source data and the approved rules and mappings that determined how it was handled.
 - **Approved decisions carry forward to each new run.** When you extract fresh data for the next rehearsal, the workbench automatically applies your approved decisions. You can also compare the new run with the earlier ones.
 
-## The journey
+## Migration walkthrough
 
-This guide follows one migration end to end: **Northwind Foods**, a food manufacturer, moves company code NWF1 from its SAP ECC system (ED8) to a new SAP S/4HANA system (E81). It is a new implementation: the target is built fresh and loaded from the source.
+### Example Company
 
-| Step                                                                          | Page                                                              |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| 1. Roles, SAP systems, your SAP connections and a computer                    | [Before you start](./before-you-start.md)                         |
-| 2. Create the migration, its systems, people and scope                        | [Create a migration](./create-a-migration.md)                     |
-| 3. Read the source (and the target) with extraction programs                  | [Extract from the source](./extract-from-the-source.md)           |
-| 4. Decide where each org unit goes, and create the missing ones in the target | [Map the org structure](./org-structure.md)                       |
-| 5. Catalog the objects, decide each one's approach, extract the open items    | [Objects and approaches](./objects-and-approaches.md)             |
-| 6. Decide what moves and how: rules, mappings, transfer logic, number ranges  | [Decide what moves](./decide-what-moves.md)                       |
-| 7. Build the load files and check they are ready                              | [Build and check the load files](./build-and-check-load-files.md) |
-| 8. Load into S/4HANA and validate the load                                    | [Load and validate](./load-and-validate.md)                       |
+Throughout this guide, we’ll follow **Northwind Foods**, a food manufacturer. Northwood is migrating company code NWF1 from its SAP ECC system (ED8) to a new SAP S/4HANA system (E81). This is a new implementation, so Northwind builds the target system from scratch and loads it with data from the source.
 
-Every migration also brings requirements no standard path foresees: custom fields and tables, data outside SAP, rules that depend on other objects, decisions the business hasn't made, a second source, project-specific logic. [Customizations and unique requirements](./customizations-and-unique-requirements.md) shows how the workbench handles them, through one migration with many of them.
+### Migration steps
 
-## Where things are
+| Step                                                                                                | Page                                                              |
+| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 1. Check that your roles, SAP systems, connections and computing resources are ready for migration  | [Before you start](./before-you-start.md)                         |
+| 2. Create a migration project and define the relevant SAP systems, roles, and scope                 | [Create a migration](./create-a-migration.md)                     |
+| 3. Extract data from the source and target SAP systems                                              | [Extract from the source](./extract-from-the-source.md)           |
+| 4. Map source org units to the target and create any missing ones                                   | [Map the org structure](./org-structure.md)                       |
+| 5. Catalog the migration objects, decide how much data to move for each, and extract the open items | [Objects and approaches](./objects-and-approaches.md)             |
+| 6. Define which records move and how their fields, values, and numbers are mapped                   | [Decide what moves](./decide-what-moves.md)                       |
+| 7. Build the load files and check that they are ready                                               | [Build and check the load files](./build-and-check-load-files.md) |
+| 8. Load the data into S/4HANA and verify that it loaded correctly                                   | [Load and validate](./load-and-validate.md)                       |
 
-A migration opens on its **Overview**. The tabs across the top follow the journey:
+### Customizations and unique requirements
 
-| Tab            | What it holds                                                                 |
-| -------------- | ----------------------------------------------------------------------------- |
-| **Setup**      | systems, scope, domains, people and roles, phases, the org structure          |
-| **Extracts**   | every extraction bundle and uploaded table, run by run                        |
-| **Objects**    | everything that is loaded, with its approach and where it stands              |
-| **Decisions**  | everything waiting on a person: approvals, decision briefs, exceptions, gates |
-| **Conflicts**  | number range and duplicate conflicts between sources and the target           |
-| **Actions**    | follow-up work, each with an owner and a due date                             |
-| **Load files** | the built files, per object                                                   |
-| **Flows**      | how each target is built, the migration's computers, the load side            |
-| **Validation** | checks of datasets against what was expected, and the discrepancies           |
-| **Readiness**  | the gates before and after the load                                           |
-| **Report**     | the migration's state for the people who follow it                            |
+Your migration may have requirements beyond the standard steps. For example, you may need to migrate custom fields and tables, bring in data from outside SAP, define rules that depend on other objects, or apply project-specific logic. [Customizations and unique requirements](./customizations-and-unique-requirements.md) shows how the workbench handles these scenarios.
+
+## Navigate the Adri Data Migration Workbench
+
+When you open a migration project in Adri, you land on the **Overview** tab. Use the tabs across the top to manage different parts of your migration.
+
+| Tab            | What you can do                                                                                                                           |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Overview**   | See the overall migration progress, what needs your attention, and how ready each business domain is.                                     |
+| **Setup**      | Configure your migration's SAP systems, scope, business domains, people and roles, phases, and the org structure.                         |
+| **Extracts**   | Import extraction bundles, upload tables, and review the data collected during each extraction run.                                       |
+| **Objects**    | Catalog migration objects, define how much data to migrate for each, and track their progress through each stage.                         |
+| **Decisions**  | Review and approve proposed rules, mappings, transfer logic, exceptions, and other items awaiting your decision.                          |
+| **Conflicts**  | Investigate and resolve conflicting number ranges, duplicate identities, codes, and record placement across systems.                      |
+| **Actions**    | Assign and track tasks that need to be completed outside the workbench, such as cleaning up source data or configuring the target system. |
+| **Load files** | Check the order in which objects must be loaded, build and inspect load files, and populate SAP Migration Cockpit templates.              |
+| **Flows**      | Define how each target is built, the custom logic, manage computing resources, and configure extraction, loading, and reconciliation.     |
+| **Validation** | Investigate discrepancies, and track their resolution.                                                                                    |
+| **Readiness**  | Run pre-load and post-load checks, sign off on domain readiness, and compare results across migration phases.                             |
+| **Report**     | Review an audit trail of migration decisions, supporting evidence, and exceptions.                                                        |
