@@ -54,3 +54,5 @@ When you open a migration project in Adri, you land on the **Overview** tab. Use
 | **Validation** | Investigate discrepancies, and track their resolution.                                                                                    |
 | **Readiness**  | Run pre-load and post-load checks, sign off on domain readiness, and compare results across migration phases.                             |
 | **Report**     | Review an audit trail of migration decisions, supporting evidence, and exceptions.                                                        |
+
+The workflows a migration runs are not in the sidebar. The **Runs** button in the migration's header shows the latest bundles, builds and workflow runs, and **All workflow runs** lists every workflow run started for the migration, finished or not, even one that stopped before it produced anything. Open a run there to continue it where it stopped. A bundle on **Extracts** also links to the run that brought it in. Workflow runs started without choosing a migration are listed on the Data Migration Workbench page, below the migrations.

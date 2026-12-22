@@ -33,7 +33,7 @@ Every extraction has the same five steps.
 
 ### 1. Select the source and scope
 
-Choose the **source system**, **your SAP connection** to it and the **company codes** to read. Give the **source id** that identifies this source in the migration (for example `ed8-800`): it is written into the bundle, and the workbench checks the bundle against it when it comes in.
+Choose the **source system**, **your SAP connection** to it and the **company codes** to read. The step shows the system's **source id**, the key it has in the migration (for example `ed8-800`, its SID and client). It is written into the bundle, so the workbench can tell which system the bundle came from.
 
 ![Choose the source and the company codes](/img/data-migration/extract-org/2.png)
 
@@ -45,7 +45,7 @@ Select **Use this source**. The result lists the programs that will run and the 
 
 Select **Check**. Adri compares every program of the kit with what is installed in SAP. Nothing is written unless you ask it to deploy.
 
-If a program is missing or outdated, tick **Deploy missing or outdated kit programs**, give the ABAP **package** (and a **transport request** unless the package is local, such as `$TMP`), and select **Check** again.
+If a program is missing or outdated, the check says where a deployment would go. Tick **Deploy missing or outdated kit programs** and select **Check** again. Adri deploys the programs into the package they already have on the system, and records them on your own open workbench request: the one that already holds kit programs, else your latest. To use others, enter the **package** or the **transport request**. For a first installation, enter the package; a local package such as `$TMP` needs no request. If you have no open request for a transportable package, create one in SAP (SE09 or SE10) first.
 
 ![Deploy the missing kit programs](/img/data-migration/extract-org/4.png)
 
