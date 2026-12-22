@@ -47,3 +47,5 @@ A migration opens on its **Overview**. The tabs across the top follow the journe
 | **Validation** | checks of datasets against what was expected, and the discrepancies |
 | **Readiness** | the gates before and after the load |
 | **Report** | the migration's state for the people who follow it |
+
+The workflows a migration runs are not in the sidebar. The **Runs** button in the migration's header shows the latest bundles, builds and workflow runs, and **All workflow runs** lists every workflow run started for the migration, finished or not, even one that stopped before it produced anything. Open a run there to continue it where it stopped. A bundle on **Extracts** also links to the run that brought it in. Workflow runs started without choosing a migration are listed on the Data Migration Workbench page, below the migrations.
