@@ -53,7 +53,7 @@ For Northwind, suppliers, customers and materials migrate with a **24-month acti
 
 ## Extract the open items
 
-With the cutover objects decided **partial**, run **Extract Open Items** from **Extracts › Run an extraction**. The objects come from the approaches. Before the first catalog of open items, as here, name the open-items program's objects yourself under **Override the objects**, with the reason: `PTP_PO` (open purchase orders), `PTP_PR` (open requisitions) and `RTR_GL` (balances, and the open items of suppliers, customers and G/L accounts).
+Run **Extract Open Items** from **Extracts › Run an extraction**. Once objects are decided **partial**, the objects to read come from the approaches; choosing other ones then needs a reason. Before any object has a decided approach, as here, the step shows **What to extract**: the kinds of open items the program reads, by workstream, with those the migration's domains suggest already ticked. Tick what to read, here **Open purchase orders**, **Open purchase requisitions** and **Supplier, customer and G/L open items and balances**. No reason is needed.
 
 ![Name the open-item objects](/img/data-migration/extract-open/1.png)
 
